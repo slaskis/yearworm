@@ -30,7 +30,7 @@ SOUNDS = {
     "Chattahoochee": "Chatta hoochie", "Lil Nas X": "Lil Nahz X", "Mr.": "Mister", "Achy": "Ake ee",
     "Live Like": "Liv Like", "Wichita": "Witcha taw", "Minogue": "Min ohg", "Eminem": "Em in em",
     "Hey Ya!": "Hey Yah", "Shaboozey": "Shuh boozy", "Rodrigo": "Rod reego", "Dasha": "Dah sha",
-    "Luckenbach": "Looken bock", "JAY-Z": "Jay Zee", "Dr.": "Doctor", "Ms.": "Miz", "D.R.E.": "D R E", "Run-D.M.C.": "Run D M C",
+    "Luckenbach": "Looken bock", "JAY-Z": "Jay Zee", "Dr.": "Doctor", "Ms.": "Miz", "D.R.E.": "D R E", "RUN DMC": "Run D M C", "Anderson .Paak": "Anderson Pack", "Kleerup": "Clear up",
     "C.R.E.A.M.": "Cream", "B.I.G.": "B I G", "The Notorious": "The Notorious", "2Pac": "Two Pock", "O.P.P.": "O P P", "TLC": "T L C",
     "T.R.O.Y.": "Troy", "C.L.": "C L", "N.Y.": "New York", "GZA": "Jizza", "EPMD": "E P M D", "HUMBLE.": "Humble", "INDUSTRY BABY": "Industry Baby",
     "Wu-Tang": "Woo Tang", "SZA": "Sizza", "RAYE": "Ray", "FISHER": "Fisher", "D.A.N.C.E.": "D Eigh N C E", "B.O.T.A.": "Bota", "Y.M.C.A.": "Y M C A",
@@ -69,7 +69,7 @@ def spoken(line):
 
 def swedish(line):
     """'Sommartider, by Gyllene Tider. 1982.' the way a Swede would read it."""
-    line = line.replace(", by ", ", med ").replace("KAJ", "Kaj").replace("TV2", "teve två").replace("800", "åttahundra").replace("(", ", ").replace(")", "").replace("!.", ".")
+    line = line.replace(", by ", ", med ").replace("KAJ", "Kaj").replace("TV2", "teve två").replace("800°", "åttahundra grader").replace("(", ", ").replace(")", "").replace("!.", ".")
     small = "noll ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton".split()
     tens = "_ _ tjugo trettio fyrtio femtio sextio sjuttio åttio nittio".split()
 

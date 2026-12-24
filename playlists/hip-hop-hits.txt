@@ -2,7 +2,7 @@ genre: Hip-hop
 name: Hits
 
 1979 | The Sugarhill Gang | Rapper's Delight
-1986 | Run-D.M.C. | Walk This Way
+1986 | RUN DMC | Walk This Way
 1986 | Beastie Boys | (You Gotta) Fight for Your Right (To Party!)
 1989 | Public Enemy | Fight the Power
 1990 | MC Hammer | U Can't Touch This

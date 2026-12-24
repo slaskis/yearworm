@@ -7,8 +7,7 @@ name: Deep cuts
 1974 | Nationalteatern | Livet är en fest | sv
 1978 | Nationalteatern | Barn av vår tid | sv
 1979 | Ted Gärdestad | Satellit | sv
-1980 | Ebba Grön | Staten och kapitalet | sv
-1981 | Ebba Grön | 800 grader | sv
+1981 | Ebba Grön | 800° | sv
 1981 | Freestyle | Vill ha dig | sv
 1988 | Mauro Scocco | Sarah | sv
 1989 | Niklas Strömstedt | Om | sv
@@ -28,7 +27,6 @@ name: Deep cuts
 2007 | Little Dragon | Twice
 2007 | Säkert! | Allt som är ditt | sv
 2008 | Markus Krunegård | Jag är en vampyr | sv
-2008 | Movits! | Fel del av gården | sv
 2009 | Miike Snow | Animal
 2010 | Oskar Linnros | Från och med du | sv
 2012 | First Aid Kit | Emmylou

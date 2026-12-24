@@ -611,7 +611,7 @@
     "year": 1983
    },
    {
-    "artist": "Run-D.M.C.",
+    "artist": "RUN DMC",
     "title": "Christmas in Hollis",
     "year": 1987
    },
@@ -624,11 +624,6 @@
     "artist": "Robert Earl Keen",
     "title": "Merry Christmas from the Family",
     "year": 1994
-   },
-   {
-    "artist": "Trans-Siberian Orchestra",
-    "title": "Christmas Eve / Sarajevo 12/24",
-    "year": 1995
    },
    {
     "artist": "Low",
@@ -1714,11 +1709,6 @@
     "year": 1986
    },
    {
-    "artist": "M/A/R/R/S",
-    "title": "Pump Up the Volume",
-    "year": 1987
-   },
-   {
     "artist": "Inner City",
     "title": "Good Life",
     "year": 1988
@@ -1856,7 +1846,7 @@
     "year": 1979
    },
    {
-    "artist": "Run-D.M.C.",
+    "artist": "RUN DMC",
     "title": "Walk This Way",
     "year": 1986
    },
@@ -3443,8 +3433,8 @@
     "year": 2016
    },
    {
-    "artist": "Silk Sonic",
-    "title": "Leave The Door Open",
+    "artist": "Bruno Mars",
+    "title": "Leave The Door Open (with Anderson .Paak)",
     "year": 2021
    },
    {
@@ -3809,8 +3799,8 @@
     "year": 2006
    },
    {
-    "artist": "Robyn",
-    "title": "With Every Heartbeat",
+    "artist": "Kleerup",
+    "title": "With Every Heartbeat (with Robyn)",
     "year": 2007
    },
    {
@@ -3926,13 +3916,7 @@
    },
    {
     "artist": "Ebba Grön",
-    "title": "Staten och kapitalet",
-    "year": 1980,
-    "lang": "sv"
-   },
-   {
-    "artist": "Ebba Grön",
-    "title": "800 grader",
+    "title": "800°",
     "year": 1981,
     "lang": "sv"
    },
@@ -4041,12 +4025,6 @@
    {
     "artist": "Markus Krunegård",
     "title": "Jag är en vampyr",
-    "year": 2008,
-    "lang": "sv"
-   },
-   {
-    "artist": "Movits!",
-    "title": "Fel del av gården",
     "year": 2008,
     "lang": "sv"
    },
