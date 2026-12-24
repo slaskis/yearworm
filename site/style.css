@@ -120,7 +120,15 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .held { flex-direction: column; }
 .held .strip { flex: 1; }
 .tab { align-self: center; padding: .05rem .6rem .1rem; border-radius: .35rem .35rem 0 0; background: var(--denim-light); color: #fff; font-weight: 700; font-size: .8rem; line-height: 1.35; }
-.board { align-items: stretch; gap: .5rem .35rem; padding-top: .3rem; }
+.board { --fade: 3rem; --l: #000; --r: #000; flex: none; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: .35rem; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  margin-inline: calc(50% - 50vw); padding: .6rem 1.25rem 1.4rem; -webkit-mask: linear-gradient(90deg, var(--l), #000 var(--fade) calc(100% - var(--fade)), var(--r)); mask: linear-gradient(90deg, var(--l), #000 var(--fade) calc(100% - var(--fade)), var(--r)); }
+.board::-webkit-scrollbar { display: none; }
+@media (hover: hover) { .board { scrollbar-width: thin; scrollbar-color: #ffffff80 transparent; } .board::-webkit-scrollbar { display: block; } }
+.board.more-left { --l: transparent; }
+.board.more-right { --r: transparent; }
+.board > li { flex: none; }
+.board > li:first-child { margin-left: auto; }
+.board > li:last-child { margin-right: auto; }
 .board .strip { width: 7.25rem; min-height: 6rem; font-size: .85rem; line-height: 1.1; }
 .board .strip .song, .board .strip .artist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 0 .2rem; margin-block: .25rem; }
 .board .strip .artist { -webkit-line-clamp: 2; }
@@ -149,6 +157,12 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .scores li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 2px dashed var(--denim-light); }
 .over .actions { justify-content: center; }
 
+@media (min-width: 641px) and (min-height: 700px) {
+  .board .strip { width: 8.5rem; min-height: 8rem; font-size: 1rem; }
+  .board .strip .year, .car .board .year { font-size: 1.9rem; }
+  .board .slot { width: 3.25rem; }
+  .board .slot.on { width: 6.75rem; }
+}
 @media (max-width: 640px) {
   main { gap: .9rem; padding-inline: 1rem; }
   .stage { flex: none; flex-direction: column; gap: 1.4rem; text-align: center; margin-top: .5rem; }
@@ -162,11 +176,9 @@ legend { font-weight: 700; padding: 0 .5rem; }
   .actions { justify-content: center; }
   .line { gap: .4rem; }
   .strip { width: 6.6rem; font-size: .85rem; }
-  .board { gap: .4rem .25rem; }
-  .board .strip { width: 5rem; font-size: .78rem; }
-  .car .board .year { font-size: 1.35rem; }
-  .slot { width: 2rem; }
-  .slot.on { width: 4.25rem; }
-  .slot small { font-size: .8rem; }
+  .board { --fade: 1.25rem; padding-bottom: 1rem; }
+  .board .strip { width: 6.5rem; }
+  .primary, .car .primary { font-size: 1.15rem; min-height: 3.5rem; padding: .5rem 1.1rem; }
+  .actions { gap: .4rem .6rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; } }

@@ -335,8 +335,11 @@ function render() {
   const view = { setup: setupView, place: tableView, reveal: tableView, over: overView }[state.phase];
   const focus = document.activeElement?.dataset?.key;
   document.body.classList.toggle('car', setup.car && state.phase !== 'setup');
+  const old = document.querySelector('.board');
+  const from = old && state.turn === shownTurn ? old.scrollLeft : null; // null: another team's timeline
   paintTeam();
   app.replaceChildren(...view());
+  slide(from);
   if (focus) app.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
   paintPlayer();
   paintMic();
@@ -427,6 +430,27 @@ function slotName(t, i) {
   return `Between ${y(i - 1)} and ${y(i)}`;
 }
 
+// The timeline is a carousel. Redrawing would reset it, so put it back where it
+// was, then glide to the chosen spot or the revealed card.
+function slide(from) {
+  const line = document.querySelector('.board');
+  if (!line) return;
+  line.scrollLeft = from ?? (line.scrollWidth - line.clientWidth) / 2;
+  const target = line.querySelector('.slot.on, .right, .wrong');
+  if (target) {
+    const a = line.getBoundingClientRect();
+    const b = target.getBoundingClientRect();
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    line.scrollTo({ left: line.scrollLeft + b.left + b.width / 2 - a.left - a.width / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
+  const fade = () => {
+    line.classList.toggle('more-left', line.scrollLeft > 4);
+    line.classList.toggle('more-right', line.scrollLeft < line.scrollWidth - line.clientWidth - 4);
+  };
+  line.addEventListener('scroll', fade, { passive: true });
+  fade();
+}
+
 // One timeline. Tabs show which cards are locked in and which can still be lost.
 function board(me, revealed) {
   const wrong = revealed && !state.correct;
@@ -515,7 +539,7 @@ function overView() {
     h('div', { class: 'actions' },
       h('button', { class: 'primary', onclick: () => { setup = { ...setup, names: state.players.map((p) => p.name), target: state.target }; dispatch({ type: 'reset' }); start(); } }, 'Play again'),
       h('button', { class: 'quiet', onclick: () => { setup = { ...setup, names: state.players.map((p) => p.name), target: state.target }; dispatch({ type: 'reset' }); } }, 'Change teams'))),
-  h('ol', { class: 'line', 'aria-label': 'Winning timeline' }, state.players[state.winners[0]].timeline.map((c) => h('li', {}, strip(c))))];
+  h('ol', { class: 'line board', 'aria-label': 'Winning timeline' }, state.players[state.winners[0]].timeline.map((c) => h('li', {}, strip(c))))];
 }
 
 // ---- go ----
