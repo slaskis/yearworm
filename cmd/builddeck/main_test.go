@@ -10,12 +10,13 @@ import (
 )
 
 func TestParseSongs(t *testing.T) {
-	name, got, err := parseSongs(strings.NewReader("name: Old stuff\n# hi\n\n1973 | Dolly Parton | Jolene\n | Merle Haggard | Mama Tried\n"))
-	if err != nil || name != "Old stuff" || len(got) != 2 || got[0].Year != 1973 || got[1].Year != 0 {
+	p, err := parseSongs(strings.NewReader("genre: Folk\nname: Old stuff\n# hi\n\n1973 | Dolly Parton | Jolene\n | Merle Haggard | Mama Tried | sv\n"))
+	got := p.Cards
+	if err != nil || p.Name != "Old stuff" || p.Genre != "Folk" || got[1].Lang != "sv" || len(got) != 2 || got[0].Year != 1973 || got[1].Year != 0 {
 		t.Fatalf("got %v, %v", got, err)
 	}
 	for _, bad := range []string{"1973 | Dolly", "x | A | B", "1973 | | B", "1973 | A | B\n1974 | The A | B (Live)"} {
-		if _, _, err := parseSongs(strings.NewReader(bad)); err == nil {
+		if _, err := parseSongs(strings.NewReader(bad)); err == nil {
 			t.Errorf("%q: want error", bad)
 		}
 	}

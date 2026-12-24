@@ -1,0 +1,31 @@
+genre: Canadian
+name: Deep cuts
+
+1950 | Hank Snow | I'm Movin' On
+1963 | Ian & Sylvia | Four Strong Winds
+1967 | Leonard Cohen | Suzanne
+1968 | The Band | The Weight
+1969 | Stompin' Tom Connors | Bud the Spud
+1969 | The Guess Who | These Eyes
+1971 | Joni Mitchell | A Case of You
+1976 | Stan Rogers | Barrett's Privateers
+1978 | Trooper | Raise a Little Hell
+1979 | Bruce Cockburn | Wondering Where the Lions Are
+1980 | Martha and the Muffins | Echo Beach
+1987 | Blue Rodeo | Try
+1988 | Cowboy Junkies | Sweet Jane
+1989 | The Tragically Hip | New Orleans Is Sinking
+1990 | Spirit of the West | Home for a Rest
+1993 | Blue Rodeo | Hasn't Hit Me Yet
+1996 | Paul Brandt | My Heart Has a History
+1997 | Great Big Sea | Ordinary Day
+1997 | Our Lady Peace | Superman's Dead
+1998 | The Tragically Hip | Bobcaygeon
+2002 | Corb Lund | Five Dollar Bill
+2002 | Sam Roberts Band | Brother Down
+2007 | Wintersleep | Weighty Ghost
+2007 | Tegan and Sara | Back in Your Head
+2008 | City and Colour | The Girl
+2014 | Alvvays | Archie, Marry Me
+2015 | Alessia Cara | Here
+2017 | Colter Wall | Kate McCannon

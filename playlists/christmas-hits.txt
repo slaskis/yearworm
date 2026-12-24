@@ -1,0 +1,35 @@
+genre: Christmas
+name: Hits
+
+1942 | Bing Crosby | White Christmas
+1949 | Gene Autry | Rudolph the Red-Nosed Reindeer
+1953 | Eartha Kitt | Santa Baby
+1957 | Bobby Helms | Jingle Bell Rock
+1957 | Elvis Presley | Blue Christmas
+1958 | Brenda Lee | Rockin' Around the Christmas Tree
+1958 | Chuck Berry | Run Rudolph Run
+1959 | Dean Martin | Let It Snow! Let It Snow! Let It Snow!
+1963 | Andy Williams | It's the Most Wonderful Time of the Year
+1963 | Darlene Love | Christmas (Baby Please Come Home)
+1964 | Burl Ives | A Holly Jolly Christmas
+1970 | José Feliciano | Feliz Navidad
+1970 | The Jackson 5 | Santa Claus Is Coming to Town
+1971 | John Lennon | Happy Xmas (War Is Over)
+1973 | Slade | Merry Xmas Everybody
+1973 | Wizzard | I Wish It Could Be Christmas Everyday
+1979 | Paul McCartney | Wonderful Christmastime
+1980 | Jona Lewie | Stop the Cavalry
+1984 | Wham! | Last Christmas
+1984 | Band Aid | Do They Know It's Christmas?
+1985 | Shakin' Stevens | Merry Christmas Everyone
+1986 | Chris Rea | Driving Home for Christmas
+1987 | The Pogues | Fairytale of New York
+1994 | Mariah Carey | All I Want for Christmas Is You
+1998 | *NSYNC | Merry Christmas, Happy Holidays
+2003 | The Darkness | Christmas Time (Don't Let the Bells End)
+2011 | Justin Bieber | Mistletoe
+2011 | Michael Bublé | It's Beginning to Look a Lot Like Christmas
+2013 | Kelly Clarkson | Underneath the Tree
+2014 | Ariana Grande | Santa Tell Me
+2017 | Sia | Snowman
+2019 | Taylor Swift | Christmas Tree Farm

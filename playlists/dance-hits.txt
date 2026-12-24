@@ -1,0 +1,41 @@
+genre: Dance
+name: Hits
+
+1974 | George McCrae | Rock Your Baby
+1975 | KC & The Sunshine Band | Get Down Tonight
+1977 | Donna Summer | I Feel Love
+1978 | Village People | Y.M.C.A.
+1979 | Sister Sledge | We Are Family
+1979 | Lipps Inc. | Funkytown
+1983 | New Order | Blue Monday
+1989 | Technotronic | Pump Up the Jam
+1989 | Black Box | Ride on Time
+1990 | Snap! | The Power
+1991 | Crystal Waters | Gypsy Woman (She's Homeless)
+1992 | Snap! | Rhythm Is a Dancer
+1993 | 2 Unlimited | No Limit
+1993 | Haddaway | What Is Love
+1993 | Culture Beat | Mr. Vain
+1993 | Corona | The Rhythm of the Night
+1994 | Scatman John | Scatman (ski-ba-bop-ba-dop-bop)
+1995 | La Bouche | Be My Lover
+1995 | Robert Miles | Children
+1997 | Daft Punk | Around the World
+1998 | Stardust | Music Sounds Better With You
+1998 | Eiffel 65 | Blue (Da Ba Dee)
+1999 | Darude | Sandstorm
+2000 | Daft Punk | One More Time
+2004 | Eric Prydz | Call on Me
+2009 | David Guetta | When Love Takes Over
+2010 | Swedish House Mafia | One
+2011 | Avicii | Levels
+2012 | Swedish House Mafia | Don't You Worry Child
+2012 | Zedd | Clarity
+2013 | Avicii | Wake Me Up
+2013 | Daft Punk | Get Lucky
+2014 | Clean Bandit | Rather Be
+2015 | Major Lazer | Lean On
+2015 | Alan Walker | Faded
+2016 | The Chainsmokers | Closer
+2019 | Meduza | Piece Of Your Heart
+2022 | Eliza Rose | B.O.T.A. (Baddest Of Them All)

@@ -1,0 +1,57 @@
+genre: Rock
+name: Hits
+
+1956 | Elvis Presley | Hound Dog
+1957 | Elvis Presley | Jailhouse Rock
+1958 | Chuck Berry | Johnny B. Goode
+1964 | The Beatles | A Hard Day's Night
+1965 | The Rolling Stones | (I Can't Get No) Satisfaction
+1965 | The Who | My Generation
+1966 | The Beach Boys | Good Vibrations
+1967 | The Doors | Light My Fire
+1967 | Jimi Hendrix | Purple Haze
+1969 | Creedence Clearwater Revival | Bad Moon Rising
+1970 | Black Sabbath | Paranoid
+1971 | Led Zeppelin | Stairway to Heaven
+1972 | Deep Purple | Smoke on the Water
+1973 | Pink Floyd | Money
+1974 | Lynyrd Skynyrd | Sweet Home Alabama
+1975 | Queen | Bohemian Rhapsody
+1975 | Aerosmith | Walk This Way
+1976 | Eagles | Hotel California
+1976 | Boston | More Than a Feeling
+1977 | Fleetwood Mac | Dreams
+1978 | Blondie | Heart of Glass
+1979 | The Clash | London Calling
+1979 | AC/DC | Highway to Hell
+1980 | AC/DC | Back in Black
+1981 | Journey | Don't Stop Believin'
+1981 | The Rolling Stones | Start Me Up
+1982 | Survivor | Eye of the Tiger
+1982 | Toto | Africa
+1983 | The Police | Every Breath You Take
+1984 | Bruce Springsteen | Born in the U.S.A.
+1986 | Europe | The Final Countdown
+1986 | Bon Jovi | Livin' on a Prayer
+1987 | Guns N' Roses | Sweet Child O' Mine
+1987 | U2 | With or Without You
+1991 | Nirvana | Smells Like Teen Spirit
+1991 | R.E.M. | Losing My Religion
+1991 | Metallica | Enter Sandman
+1991 | Red Hot Chili Peppers | Under the Bridge
+1994 | Green Day | Basket Case
+1994 | The Cranberries | Zombie
+1995 | Oasis | Wonderwall
+1997 | Foo Fighters | Everlong
+1999 | blink-182 | All the Small Things
+2000 | Coldplay | Yellow
+2000 | Linkin Park | In the End
+2003 | The White Stripes | Seven Nation Army
+2003 | The Killers | Mr. Brightside
+2004 | Green Day | American Idiot
+2004 | Franz Ferdinand | Take Me Out
+2008 | Kings of Leon | Sex on Fire
+2011 | The Black Keys | Lonely Boy
+2012 | Imagine Dragons | Radioactive
+2013 | Arctic Monkeys | Do I Wanna Know?
+2017 | Portugal. The Man | Feel It Still

@@ -1,0 +1,42 @@
+genre: Soul and R&B
+name: Hits
+
+1959 | Ray Charles | What'd I Say
+1961 | Ben E. King | Stand by Me
+1961 | The Marvelettes | Please Mr. Postman
+1962 | Booker T. & The M.G.'s | Green Onions
+1964 | The Supremes | Baby Love
+1964 | The Temptations | My Girl
+1965 | James Brown | I Got You (I Feel Good)
+1965 | Four Tops | I Can't Help Myself (Sugar Pie, Honey Bunch)
+1966 | Percy Sledge | When a Man Loves a Woman
+1967 | Aretha Franklin | Respect
+1967 | Sam & Dave | Soul Man
+1968 | Otis Redding | (Sittin' On) The Dock of the Bay
+1968 | Marvin Gaye | I Heard It Through the Grapevine
+1969 | The Jackson 5 | I Want You Back
+1970 | Edwin Starr | War
+1971 | Bill Withers | Ain't No Sunshine
+1971 | Marvin Gaye | What's Going On
+1971 | Al Green | Let's Stay Together
+1972 | Stevie Wonder | Superstition
+1972 | Bill Withers | Lean on Me
+1973 | Gladys Knight & The Pips | Midnight Train to Georgia
+1978 | Earth, Wind & Fire | September
+1978 | Chic | Le Freak
+1980 | Kool & The Gang | Celebration
+1982 | Marvin Gaye | Sexual Healing
+1983 | Lionel Richie | All Night Long (All Night)
+1992 | Boyz II Men | End of the Road
+1994 | TLC | Waterfalls
+1998 | Brandy | The Boy Is Mine
+1999 | Destiny's Child | Say My Name
+2001 | Alicia Keys | Fallin'
+2004 | Usher | Yeah!
+2005 | Mariah Carey | We Belong Together
+2007 | Alicia Keys | No One
+2010 | Bruno Mars | Just the Way You Are
+2013 | John Legend | All of Me
+2016 | Bruno Mars | 24K Magic
+2021 | Silk Sonic | Leave The Door Open
+2022 | SZA | Kill Bill

@@ -1,0 +1,40 @@
+genre: Hip-hop
+name: Hits
+
+1979 | The Sugarhill Gang | Rapper's Delight
+1986 | Run-D.M.C. | Walk This Way
+1986 | Beastie Boys | (You Gotta) Fight for Your Right (To Party!)
+1989 | Public Enemy | Fight the Power
+1990 | MC Hammer | U Can't Touch This
+1990 | Vanilla Ice | Ice Ice Baby
+1991 | DJ Jazzy Jeff & The Fresh Prince | Summertime
+1992 | House of Pain | Jump Around
+1992 | Sir Mix-A-Lot | Baby Got Back
+1992 | Kris Kross | Jump
+1993 | Cypress Hill | Insane in the Brain
+1993 | Wu-Tang Clan | C.R.E.A.M.
+1994 | The Notorious B.I.G. | Juicy
+1995 | Coolio | Gangsta's Paradise
+1995 | 2Pac | California Love
+1996 | Fugees | Ready or Not
+1997 | Will Smith | Gettin' Jiggy Wit It
+1998 | Lauryn Hill | Doo Wop (That Thing)
+1998 | JAY-Z | Hard Knock Life (Ghetto Anthem)
+1999 | Dr. Dre | Still D.R.E.
+1999 | Eminem | My Name Is
+2000 | OutKast | Ms. Jackson
+2001 | Missy Elliott | Get Ur Freak On
+2002 | Eminem | Lose Yourself
+2002 | Nelly | Hot in Herre
+2003 | 50 Cent | In Da Club
+2004 | Snoop Dogg | Drop It Like It's Hot
+2009 | JAY-Z | Empire State of Mind
+2010 | Wiz Khalifa | Black and Yellow
+2012 | Macklemore & Ryan Lewis | Thrift Shop
+2015 | Drake | Hotline Bling
+2017 | Kendrick Lamar | HUMBLE.
+2018 | Drake | God's Plan
+2018 | Cardi B | I Like It
+2019 | Roddy Ricch | The Box
+2021 | Lil Nas X | INDUSTRY BABY
+2023 | Doja Cat | Paint The Town Red

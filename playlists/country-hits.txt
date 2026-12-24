@@ -1,6 +1,7 @@
-name: Country
+genre: Country
+name: Hits
 
-# One song per line:  year | artist | title
+# One song per line:  year | artist | title      (add "| sv" to read it in Swedish)
 #
 # The year you write here always wins. Use the year the song was FIRST released
 # by this artist (single or album, whichever came first).

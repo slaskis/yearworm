@@ -1,0 +1,27 @@
+name: Check years
+
+# Looks up every song that isn't in cache.json yet, without a rush. Run it after
+# adding many songs, read the warnings, and commit the cache.json it leaves behind.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["check-years"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - run: go run ./cmd/builddeck -mb-budget 100m
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cache
+          path: cache.json

@@ -24,7 +24,8 @@ test('confirming, replaying and pushing on', () => {
   assert.equal(place('yes', 1), 'yes');
   assert.equal(place('no', 1), 'no');
   assert.deepEqual(place('no 1980', 1), { slot: 2 });
-  assert.equal(place('play it again'), 'replay');
+  for (const t of ['play it again', 'more', 'keep playing']) assert.equal(place(t), 'replay', t);
+  assert.equal(parse('yes please', { phase: 'over', ys: [], slot: null }), 'restart');
   for (const t of ['another song', 'keep going', 'one more']) assert.equal(reveal(t), 'again', t);
   for (const t of ['lock in', 'login', 'lock them in', 'stop']) assert.equal(reveal(t), 'bank', t);
 });

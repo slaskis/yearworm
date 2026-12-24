@@ -20,6 +20,10 @@ export function parse(text, { phase, ys, slot }) {
   const t = text.toLowerCase().replace(/[’']/g, '');
   const has = (re) => re.test(t);
 
+  if (phase === 'over') {
+    if (has(/\b(yes|yeah|yep|sure|okay|ok|again|play)\b/)) return 'restart';
+    return has(/\b(no|nope|stop|done)\b/) ? 'done' : null;
+  }
   if (phase === 'reveal') {
     if (has(/\b(lock|log|bank|stop|save|done)/)) return 'bank';
     if (has(/\b(another|again|more|next|continue|keep going|go on|yes|yeah)\b/)) return 'again';
@@ -44,7 +48,7 @@ export function parse(text, { phase, ys, slot }) {
   if (has(/\b(last|newest|after (them )?all|after everything)\b/)) return { slot: ys.length };
   if (ys.length === 1 && has(/\b(before|earlier|older)\b/)) return { slot: 0 };
   if (ys.length === 1 && has(/\b(after|later|newer)\b/)) return { slot: 1 };
-  if (has(/\b(replay|repeat|again|play)\b/)) return 'replay';
+  if (has(/\b(replay|repeat|again|play|more|continue|keep)\b/)) return 'replay';
   if (slot !== null && has(/\b(no|nope|wrong|change|cancel)\b/)) return 'no';
   if (slot !== null && has(/\b(yes|yeah|yep|yup|sure|correct|right|check|okay|ok)\b/)) return 'yes';
   return null;

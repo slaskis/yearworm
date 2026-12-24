@@ -1,0 +1,57 @@
+genre: Country
+name: Deep cuts
+
+1949 | Hank Williams | I'm So Lonesome I Could Cry
+1952 | Hank Thompson | The Wild Side of Life
+1954 | Hank Snow | I Don't Hurt Anymore
+1955 | Webb Pierce | In the Jailhouse Now
+1957 | Bobby Helms | Fraulein
+1959 | Stonewall Jackson | Waterloo
+1961 | Don Gibson | Sea of Heartbreak
+1962 | Hank Snow | I've Been Everywhere
+1962 | George Jones | She Thinks I Still Care
+1963 | Bobby Bare | Detroit City
+1966 | Merle Haggard | Swinging Doors
+1967 | Bobbie Gentry | Ode to Billie Joe
+1969 | Merle Haggard | Workin' Man Blues
+1970 | Jerry Reed | Amos Moses
+1970 | Sammi Smith | Help Me Make It Through the Night
+1971 | Jerry Reed | When You're Hot, You're Hot
+1972 | Tanya Tucker | Delta Dawn
+1973 | Tom T. Hall | I Love
+1974 | George Jones | The Grand Tour
+1975 | Waylon Jennings | Are You Sure Hank Done It This Way
+1975 | C.W. McCall | Convoy
+1977 | Jerry Reed | East Bound and Down
+1979 | Hank Williams Jr. | Family Tradition
+1981 | Rosanne Cash | Seven Year Ache
+1984 | Hank Williams Jr. | All My Rowdy Friends Are Coming Over Tonight
+1986 | Steve Earle | Guitar Town
+1987 | Rosanne Cash | Tennessee Flat Top Box
+1988 | Keith Whitley | Don't Close Your Eyes
+1989 | The Kentucky Headhunters | Dumas Walker
+1991 | Travis Tritt | Here's a Quarter (Call Someone Who Cares)
+1991 | Trisha Yearwood | She's in Love with the Boy
+1992 | Mary Chapin Carpenter | He Thinks He'll Keep Her
+1993 | Martina McBride | Independence Day
+1993 | John Michael Montgomery | I Swear
+1996 | Paul Brandt | My Heart Has a History
+1997 | Martina McBride | A Broken Wing
+2001 | Brad Paisley | I'm Gonna Miss Her
+2003 | Dierks Bentley | What Was I Thinkin'
+2004 | Sugarland | Baby Girl
+2005 | Trace Adkins | Honky Tonk Badonkadonk
+2007 | Miranda Lambert | Gunpowder & Lead
+2008 | Jamey Johnson | In Color
+2009 | Easton Corbin | A Little More Country Than That
+2012 | Kacey Musgraves | Merry Go 'Round
+2013 | Jason Isbell | Cover Me Up
+2014 | Sturgill Simpson | Turtles All the Way Down
+2015 | Colter Wall | Sleeping on the Blacktop
+2016 | Margo Price | Hurtin' (On the Bottle)
+2018 | Ashley McBryde | Girl Goin' Nowhere
+2019 | Tyler Childers | All Your'n
+2019 | Luke Combs | Beer Never Broke My Heart
+2021 | Morgan Wade | Wilder Days
+2022 | Lainey Wilson | Heart Like a Truck
+2022 | Megan Moroney | Tennessee Orange

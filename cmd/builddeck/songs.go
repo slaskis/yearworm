@@ -10,8 +10,8 @@ import (
 	"unicode"
 )
 
-// parseSongs reads a playlist: an optional "name: ..." line, then the songs.
-func parseSongs(r io.Reader) (name string, list []Card, err error) {
+// parseSongs reads a playlist: optional "genre: ..." and "name: ..." lines, then the songs.
+func parseSongs(r io.Reader) (p Playlist, err error) {
 	seen := map[string]int{}
 	sc := bufio.NewScanner(r)
 	for n := 1; sc.Scan(); n++ {
@@ -19,33 +19,40 @@ func parseSongs(r io.Reader) (name string, list []Card, err error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		if v, ok := strings.CutPrefix(line, "name:"); ok && len(list) == 0 {
-			name = strings.TrimSpace(v)
+		if v, ok := strings.CutPrefix(line, "name:"); ok && len(p.Cards) == 0 {
+			p.Name = strings.TrimSpace(v)
 			continue
 		}
-		p := strings.SplitN(line, "|", 3)
-		if len(p) != 3 {
-			return "", nil, fmt.Errorf("line %d: want \"year | artist | title\"", n)
+		if v, ok := strings.CutPrefix(line, "genre:"); ok && len(p.Cards) == 0 {
+			p.Genre = strings.TrimSpace(v)
+			continue
 		}
-		c := Card{Artist: strings.TrimSpace(p[1]), Title: strings.TrimSpace(p[2])}
+		f := strings.Split(line, "|")
+		if len(f) != 3 && len(f) != 4 {
+			return p, fmt.Errorf("line %d: want \"year | artist | title\", and maybe \"| sv\"", n)
+		}
+		c := Card{Artist: strings.TrimSpace(f[1]), Title: strings.TrimSpace(f[2])}
+		if len(f) == 4 {
+			c.Lang = strings.TrimSpace(f[3])
+		}
 		if c.Artist == "" || c.Title == "" {
-			return "", nil, fmt.Errorf("line %d: artist and title are required", n)
+			return p, fmt.Errorf("line %d: artist and title are required", n)
 		}
-		if y := strings.TrimSpace(p[0]); y != "" {
+		if y := strings.TrimSpace(f[0]); y != "" {
 			v, err := strconv.Atoi(y)
 			if err != nil || v < 1900 || v > 2100 {
-				return "", nil, fmt.Errorf("line %d: bad year %q", n, y)
+				return p, fmt.Errorf("line %d: bad year %q", n, y)
 			}
 			c.Year = v
 		}
 		key := norm(c.Artist) + "|" + norm(c.Title)
 		if first, dup := seen[key]; dup {
-			return "", nil, fmt.Errorf("line %d: same song as line %d", n, first)
+			return p, fmt.Errorf("line %d: same song as line %d", n, first)
 		}
 		seen[key] = n
-		list = append(list, c)
+		p.Cards = append(p.Cards, c)
 	}
-	return name, list, sc.Err()
+	return p, sc.Err()
 }
 
 // Matching rules. site/js/deezer.js has the same ones: keep them in step.

@@ -1,0 +1,49 @@
+genre: Rock
+name: Deep cuts
+
+1957 | Jerry Lee Lewis | Great Balls of Fire
+1958 | Eddie Cochran | Summertime Blues
+1964 | The Kinks | You Really Got Me
+1965 | The Byrds | Mr. Tambourine Man
+1967 | Cream | Sunshine of Your Love
+1967 | Jefferson Airplane | White Rabbit
+1968 | Steppenwolf | Born to Be Wild
+1969 | The Stooges | I Wanna Be Your Dog
+1970 | Free | All Right Now
+1971 | The Who | Baba O'Riley
+1971 | T. Rex | Get It On
+1972 | David Bowie | Starman
+1973 | ZZ Top | La Grange
+1973 | Sweet | The Ballroom Blitz
+1976 | Ramones | Blitzkrieg Bop
+1976 | Thin Lizzy | The Boys Are Back in Town
+1977 | Sex Pistols | God Save the Queen
+1977 | Talking Heads | Psycho Killer
+1978 | Van Halen | Runnin' with the Devil
+1980 | Motörhead | Ace of Spades
+1980 | Joy Division | Love Will Tear Us Apart
+1982 | Iron Maiden | Run to the Hills
+1983 | Violent Femmes | Blister in the Sun
+1986 | The Smiths | There Is a Light That Never Goes Out
+1987 | The Cure | Just Like Heaven
+1988 | Pixies | Where Is My Mind?
+1988 | Sonic Youth | Teen Age Riot
+1991 | Pearl Jam | Alive
+1992 | Radiohead | Creep
+1992 | Rage Against the Machine | Killing in the Name
+1993 | The Smashing Pumpkins | Today
+1994 | Soundgarden | Black Hole Sun
+1994 | Weezer | Buddy Holly
+1997 | Radiohead | Karma Police
+1997 | The Verve | Bitter Sweet Symphony
+1998 | Refused | New Noise
+2000 | The Hives | Hate to Say I Told You So
+2001 | The Strokes | Last Nite
+2001 | System of a Down | Chop Suey!
+2002 | Queens of the Stone Age | No One Knows
+2003 | Yeah Yeah Yeahs | Maps
+2004 | Arcade Fire | Wake Up
+2007 | Paramore | Misery Business
+2012 | Tame Impala | Elephant
+2017 | Greta Van Fleet | Highway Tune
+2021 | Wet Leg | Chaise Longue

@@ -26,6 +26,7 @@ type Card struct {
 	Title  string `json:"title"`
 	Year   int    `json:"year"`
 	Deezer int64  `json:"deezer,omitempty"`
+	Lang   string `json:"lang,omitempty"` // read aloud in this language, if not English
 }
 
 func (c Card) key() string { return c.Artist + " | " + c.Title }
@@ -41,6 +42,7 @@ type cached struct {
 // Playlist is one file in playlists/. Its ID is the file name.
 type Playlist struct {
 	ID    string `json:"id"`
+	Genre string `json:"genre"`
 	Name  string `json:"name"`
 	Cards []Card `json:"cards"`
 }
@@ -90,7 +92,7 @@ func main() {
 				withID++
 			}
 		}
-		log.Printf("%s: %d songs, %d with a Deezer ID", p.Name, len(p.Cards), withID)
+		log.Printf("%s, %s: %d songs, %d with a Deezer ID", p.Genre, p.Name, len(p.Cards), withID)
 	}
 	if err := writeJSON(*out, lists); err != nil {
 		log.Fatal(err)
@@ -100,6 +102,13 @@ func main() {
 			log.Fatal(err)
 		}
 	}
+}
+
+func rank(p Playlist) int {
+	if p.Name == "Hits" {
+		return 0
+	}
+	return 1
 }
 
 // readPlaylists loads every .txt file in dir, in file name order.
@@ -112,21 +121,39 @@ func readPlaylists(dir string) ([]Playlist, error) {
 		return nil, fmt.Errorf("no .txt files in %s", dir)
 	}
 	var lists []Playlist
+	years := map[string]int{}
 	for _, path := range files {
 		b, err := os.ReadFile(path)
 		if err != nil {
 			return nil, err
 		}
-		name, cards, err := parseSongs(bytes.NewReader(b))
+		p, err := parseSongs(bytes.NewReader(b))
 		if err != nil {
 			return nil, fmt.Errorf("%s: %v", path, err)
 		}
-		id := strings.TrimSuffix(filepath.Base(path), ".txt")
-		if name == "" {
-			name = id
+		p.ID = strings.TrimSuffix(filepath.Base(path), ".txt")
+		if p.Name == "" {
+			p.Name = p.ID
 		}
-		lists = append(lists, Playlist{ID: id, Name: name, Cards: cards})
+		if p.Genre == "" {
+			p.Genre = "Other"
+		}
+		for _, c := range p.Cards {
+			key := norm(c.Artist) + "|" + norm(c.Title)
+			if y, ok := years[key]; ok && y != c.Year {
+				return nil, fmt.Errorf("%s: %s is from %d here but %d in another playlist", path, c.key(), c.Year, y)
+			}
+			years[key] = c.Year
+		}
+		lists = append(lists, p)
 	}
+	// Genres in alphabetical order, and Hits before the harder versions.
+	slices.SortStableFunc(lists, func(a, b Playlist) int {
+		if c := strings.Compare(a.Genre, b.Genre); c != 0 {
+			return c
+		}
+		return rank(a) - rank(b)
+	})
 	return lists, nil
 }
 
