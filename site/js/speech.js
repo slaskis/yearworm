@@ -19,6 +19,38 @@ export function unlock() {
   if (!Context) return;
   ctx ??= new Context();
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  if (isApple && !woken) { woken = true; wakeMic(); }
+}
+
+// Every browser on an iPhone or iPad is Safari underneath.
+export const isApple = /^Apple/.test(navigator.vendor) && navigator.maxTouchPoints > 1;
+let woken = false;
+
+// A phrase nobody hears. It keeps iOS able to hear the page afterwards.
+export function wakeMic() {
+  if (!('speechSynthesis' in window)) return Promise.resolve();
+  return new Promise((done) => {
+    const u = new SpeechSynthesisUtterance('Listening now');
+    u.lang = 'en-US';
+    u.volume = 0;
+    u.onend = u.onerror = () => done();
+    setTimeout(done, 2500);
+    speechSynthesis.speak(u);
+  });
+}
+
+// "Go ahead": the microphone is open.
+export function beep() {
+  if (ctx?.state !== 'running') return;
+  const tone = ctx.createOscillator();
+  const level = ctx.createGain();
+  const t = ctx.currentTime;
+  tone.frequency.value = 880;
+  level.gain.setValueAtTime(0.15, t);
+  level.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+  tone.connect(level).connect(ctx.destination);
+  tone.start(t);
+  tone.stop(t + 0.16);
 }
 
 function clip(line) {

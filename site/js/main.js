@@ -4,7 +4,7 @@ import { deal, DECADES, pickSongs, songKey } from './songs.js';
 import { namesSong, parse } from './voice.js';
 import { TEAMS } from './teams.js';
 import { place, say as line, timeline } from './lines.js';
-import { loadVoice, prepare, silence, speak, unlock as unlockVoice } from './speech.js';
+import { beep, isApple, loadVoice, prepare, silence, speak, unlock as unlockVoice, wakeMic } from './speech.js';
 
 const SAVE = 'yearworm-v4';          // the game in progress
 const PREFS = 'yearworm-setup';      // the choices on the start screen
@@ -172,7 +172,7 @@ function togglePlay() {
 }
 
 // With voice answers the music stops by itself now and then, to listen.
-const LISTEN_AFTER = 15;
+const LISTEN_AFTER = 10;
 let startedAt = 0;
 for (const tape of tapes) {
   const on = (event, fn) => tape.addEventListener(event, () => { if (tape === audio) fn(); });
@@ -256,6 +256,10 @@ const canListen = !!Recognition;
 let ear = null;     // the running recognizer
 let deaf = 0;       // tries in a row without a usable answer
 let rounds = 0;     // times it gave up and tried something else
+let open = false;   // is it hearing us yet?
+let unheard = 0;    // sessions in a row that noticed no sound
+let tester = null;  // the microphone test on the start screen
+let micNote = '';
 let micError = '';
 let explained = false;
 
@@ -271,64 +275,107 @@ function hush() {
   paintMic();
 }
 
-// Asks for the microphone while the settings are open, not in the middle of a game.
+// Asks for the microphone while the settings are open, not in the middle of a
+// game, and shows what it heard.
 function tryMic() {
-  micError = '';
   const r = new Recognition();
-  r.onstart = () => r.abort();
+  tester = r;
+  micError = '';
+  const note = (text) => { if (tester === r) { micNote = text; render(); } };
+  r.lang = 'en-US';
+  r.onstart = () => note('Say something to test the microphone.');
+  r.onresult = (e) => note(`Heard “${e.results[0][0].transcript.trim()}”. Voice answers are ready.`);
   r.onerror = (e) => {
     if (!e.error.endsWith('not-allowed')) return;
     setup.voice = false;
     micError = micHelp;
-    render();
+    note('');
   };
   try { r.start(); } catch { /* the game will report it */ }
 }
+function endTest() {
+  const old = tester;
+  tester = null;
+  micNote = '';
+  try { old?.abort(); } catch { /* already stopped */ }
+}
 const micHelp = 'Couldn’t use the microphone. Allow it for this page, and open the game in Safari itself, not from the Home Screen.';
+const deafHelp = 'Not hearing you? Close Safari completely and open the game again.';
 
-function listen() {
+// iOS 27 can stop hearing the page after a listening session is cut short
+// (WebKit bug 321436). So let sessions end by themselves where possible, and
+// use wakeMic(), the workaround reported there, before each one.
+async function listen() {
   if (!setup.voice || ear) return;
   const r = new Recognition();
   ear = r;
   r.lang = 'en-US';
   r.maxAlternatives = 5;
-  let command = null;
-  let ended = false;
+  r.interimResults = true; // some recognizers never send the final one
+  let guesses = [];
+  let timer;
+  let stirred = false; // did it notice any sound at all?
   const finish = () => {
     clearTimeout(timer);
-    if (ended || ear !== r) return;
-    ended = true;
-    hush();
-    if (command) { deaf = rounds = 0; obey(command); } else retry();
+    if (ear !== r) return;
+    ear = null;
+    paintMic();
+    answer(guesses);
   };
-  const timer = setTimeout(finish, 12000); // some recognizers never report back
+  const cutAfter = (ms) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (ear !== r) return;
+      if (!stirred && isApple && ++unheard >= 3) micError = deafHelp;
+      finish();
+      try { r.abort(); } catch { /* already stopped */ }
+    }, ms);
+  };
+  r.onstart = () => { if (ear === r) { open = true; paintMic(); beep(); } };
+  r.onspeechstart = () => { stirred = true; };
   r.onresult = (e) => {
-    const card = deck[state.card];
-    const now = {
-      phase: state.phase, ys: yearsOf(state.players[state.turn]), slot: state.slot, card, stealing: state.stealing !== null,
-      rivals: state.players.flatMap((p, i) => canSteal(state, i) ? [p.team] : []),
-    };
-    const guesses = [...e.results[0]].map((g) => g.transcript);
-    for (const text of guesses) if ((command = parse(text, now))) break;
-    // Knowing the song earns a token. Nothing is said about it until the answer.
-    if (state.phase === 'place' && state.stealing === null && !state.named && guesses.some((text) => namesSong(text, card))) {
-      ended = true;
-      dispatch({ type: 'name', named: true });
-      deaf = rounds = 0;
-      if (command) obey(command); else ask(line.whereTo);
-      return clearTimeout(timer);
-    }
-    finish();
+    if (ear !== r) return;
+    stirred = true;
+    unheard = 0;
+    micError = '';
+    const results = [...e.results];
+    const final = results.every((x) => x.isFinal !== false);
+    guesses = results.length === 1 ? [...results[0]].map((g) => g.transcript) : [results.map((x) => x[0].transcript).join(' ')];
+    cutAfter(final ? 700 : 2500);
   };
   r.onerror = (e) => {
     if (ear !== r) return;
-    if (e.error.endsWith('not-allowed')) { micError = micHelp; ended = true; hush(); } else finish();
+    if (!e.error.endsWith('not-allowed')) return finish();
+    clearTimeout(timer);
+    ear = null;
+    micError = micHelp;
+    paintMic();
   };
   r.onend = finish;
-  setSession('play-and-record');
-  micError = '';
-  try { r.start(); } catch { finish(); }
+  open = false;
   paintMic();
+  setSession('auto');
+  if (isApple) await wakeMic();
+  if (ear !== r) return;
+  cutAfter(state.phase === 'place' && !audio.ended ? 8000 : 12000);
+  try { r.start(); } catch { finish(); }
+}
+
+function answer(guesses) {
+  // Quiet in the middle of the song: they're still thinking, so play on.
+  if (!guesses.length && state.phase === 'place' && state.slot === null && state.stealing === null && audio.currentTime && !audio.ended) return replay();
+  const card = deck[state.card];
+  const now = {
+    phase: state.phase, ys: yearsOf(state.players[state.turn]), slot: state.slot, card, stealing: state.stealing !== null,
+    rivals: state.players.flatMap((p, i) => canSteal(state, i) ? [p.team] : []),
+  };
+  let command = null;
+  for (const text of guesses) if ((command = parse(text, now))) break;
+  // Knowing the song earns a token. Nothing is said about it until the answer.
+  const named = state.phase === 'place' && state.stealing === null && !state.named && guesses.some((text) => namesSong(text, card));
+  if (named) dispatch({ type: 'name', named: true });
+  if (named || command) deaf = rounds = 0;
+  if (command) obey(command); else if (named) ask(line.whereTo); else retry();
 }
 
 // Plays on, or from the top once the clip is over.
@@ -401,7 +448,7 @@ function paintMic() {
   const b = document.querySelector('.mic');
   if (!b) return;
   b.classList.toggle('on', !!ear);
-  b.textContent = ear ? 'Listening…' : 'Answer by voice';
+  b.textContent = !ear ? 'Answer by voice' : open ? 'Listening…' : 'One moment…';
   document.querySelector('.mic-error').textContent = micError;
 }
 
@@ -510,15 +557,15 @@ function setupView() {
     h('div', { class: 'switches' },
     option('clean', 'Clean songs only', 'Leaves out songs that Deezer marks as explicit.'),
     h('label', { class: 'switch' },
-      h('input', { type: 'checkbox', checked: setup.car, 'data-key': 'car', onchange: (e) => { setup.car = e.target.checked; if (!setup.car) setup.voice = false; render(); } }),
+      h('input', { type: 'checkbox', checked: setup.car, 'data-key': 'car', onchange: (e) => { setup.car = e.target.checked; if (!setup.car) { setup.voice = false; endTest(); } render(); } }),
       h('span', {}, h('b', {}, 'Car mode'), ' Reads everything aloud and starts each song. A passenger does the tapping.')),
     canListen && h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: setup.voice, 'data-key': 'voice', onchange: (e) => {
         setup.voice = e.target.checked;
-        if (setup.voice) { setup.car = true; tryMic(); }
+        if (setup.voice) { setup.car = true; tryMic(); } else endTest();
         render();
       } }),
-      h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' No tapping at all: say a year when the music stops, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.'))),
+      h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' No tapping at all: the music stops every ten seconds to listen. Say a year, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.', micNote && h('em', { role: 'status' }, micNote)))),
     h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs${unheard < songs ? `, ${unheard} new to you` : ''}` : ''}`),
       [...new Set(lists.map((l) => l.genre))].map((g) => h('div', { class: 'choices genre', role: 'group', 'aria-label': g },
         h('b', {}, g),
@@ -545,6 +592,7 @@ function playAgain() {
 }
 
 function start() {
+  endTest();
   unlock();
   deck = chosenSongs();
   misses = 0;

@@ -38,8 +38,8 @@ commit them. To keep them, run `pip install kokoro-onnx soundfile` and `python3 
 commit `site/voice`. Change the voice or fix a pronunciation at the top of `tools/voice.py`.
 Teams are in `site/js/teams.js`.
 
-**Voice answers** (experimental) lets players answer by voice. When the clip ends or is paused,
-say the artist and title for a token, and "1985", "before 1970" or "between 1970 and 1980", then "yes". After a right answer, say
+**Voice answers** (experimental) lets players answer by voice. The music stops every ten seconds to
+listen: answer after the beep, or stay quiet and it plays on. Say the artist and title for a token, and "1985", "before 1970" or "between 1970 and 1980", then "yes". After a right answer, say
 "another" or "lock in". It needs a browser with speech recognition and a connection. On an iPad,
 use Safari itself, because recognition is unreliable from the Home Screen.
 

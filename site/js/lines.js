@@ -22,7 +22,7 @@ export const say = {
   lose: (n) => `You lose ${COUNT[n].toLowerCase()}.`,
   choose: 'Another song, or lock in?',
   lockToWin: 'Lock in to win!',
-  howTo: 'When the music stops, say a year. Or say more, to keep listening.',
+  howTo: 'At the beep, say a year. Or wait, and the song plays on.',
   whereTo: 'Say a year, or before or after a year.',
   yesNo: 'Yes or no?',
   whereThen: 'Okay, where then?',

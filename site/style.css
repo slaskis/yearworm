@@ -92,6 +92,7 @@ select { font: 700 1.1rem Zilla, serif; color: var(--ink-dark); background: var(
 
 .mic.on { background: var(--thread); color: var(--ink-dark); text-decoration: none; font-weight: 700; }
 .mic-error { font-weight: 700; }
+.switch em { display: block; margin-top: .3rem; font-style: normal; font-weight: 700; }
 .call .mic-error { min-height: 0; font-size: 1.05rem; }
 .mic-error:empty { display: none; }
 
