@@ -22,6 +22,12 @@ Tick "Car mode" before starting. The game reads out whose turn it is, the years 
 timeline and the answer, and starts each song by itself. A passenger does the tapping, and
 the driver only listens. The page reopens without a signal, but songs need a connection.
 
+The voice is recorded in advance with [Kokoro](https://github.com/hexgrad/kokoro), an open voice
+model, so it needs no service or key. The workflow records the lines for new songs, but doesn't
+commit them. To keep them, run `pip install kokoro-onnx soundfile` and `python3 tools/voice.py`, then
+commit `site/voice`. Change the voice or fix a pronunciation at the top of `tools/voice.py`.
+Teams are in `site/js/teams.js`.
+
 **Voice answers** (experimental) lets players answer by voice. When the clip ends or is paused,
 say "1985", "before 1970" or "between 1970 and 1980", then "yes". After a right answer, say
 "another" or "lock in". It needs a browser with speech recognition and a connection. On an iPad,

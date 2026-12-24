@@ -13,7 +13,7 @@
 [data-team="1"] { --denim: #7a1f22; --denim-light: #b0413f; }
 [data-team="2"] { --denim: #14503a; --denim-light: #2b8060; }
 [data-team="3"] { --denim: #5a2470; --denim-light: #8a49a5; }
-[data-team="4"] { --denim: #6b3d0c; --denim-light: #9c6425; }
+[data-team="4"] { --denim: #8a3f06; --denim-light: #bd651c; }
 [data-team="5"] { --denim: #0c5361; --denim-light: #27899c; }
 [data-team="6"] { --denim: #7a1a55; --denim-light: #b04285; }
 [data-team="7"] { --denim: #3b4048; --denim-light: #666e7a; }
@@ -47,12 +47,14 @@ a { color: inherit; padding: .75rem; }
 .lead { font-size: 1.3rem; }
 fieldset { border: 2px dashed var(--thread); border-radius: .75rem; margin: 0; padding: .75rem 1rem 1rem; min-width: 0; }
 legend { font-weight: 700; padding: 0 .5rem; }
-.name-row { display: flex; gap: .5rem; margin-bottom: .5rem; }
-.name-row input { flex: 1; min-width: 0; background: var(--paper); color: var(--ink-dark); border: 0; border-radius: .4rem; padding: .6rem .8rem; }
-.name-row input::placeholder { color: #5d6575; }
 .choices { display: flex; flex-wrap: wrap; gap: .75rem; }
 .choices label { flex: 1; position: relative; }
 .lists label { flex: 1 1 11rem; }
+.teams { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.teams span { gap: .1rem; padding: .5rem .1rem; background: var(--denim); box-shadow: inset 0 0 0 1.5px var(--denim-light); font-weight: 700; font-size: .95rem; }
+.teams i { font-style: normal; font-size: 2rem; line-height: 1.2; }
+.teams input:checked + span { box-shadow: inset 0 0 0 .3rem var(--denim); }
+.teams input:not(:checked) + span { opacity: .75; }
 .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .choices span { display: grid; align-content: center; justify-items: center; text-align: center; min-height: 3.25rem; height: 100%; padding: .4rem .6rem; border-radius: .4rem; background: var(--denim-light); }
 .targets span { font: 400 1.4rem Slab, serif; }
@@ -79,7 +81,9 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .who span { display: block; font-size: clamp(2.75rem, 9vw, 5.25rem); line-height: 1; }
 .who small { display: block; margin-top: .5rem; font: 700 1.5rem Zilla, serif; color: #ffd07a; }
 .handover { position: fixed; inset: 0; display: grid; place-items: center; padding: 1.5rem; text-align: center; background: var(--denim); pointer-events: none; z-index: 5; opacity: 0; animation: handover 1.3s ease-out; }
-.handover span { font: 400 clamp(4rem, 17vw, 11rem)/1 Slab, serif; overflow-wrap: anywhere; }
+.handover { align-content: center; }
+.handover b { font-size: clamp(5rem, 22vw, 13rem); line-height: 1.1; }
+.handover span { font: 400 clamp(3.25rem, 13vw, 9rem)/1 Slab, serif; overflow-wrap: anywhere; }
 @keyframes handover { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
 
 /* car mode: bigger targets and years, readable on a bumpy road */
@@ -98,7 +102,12 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .score .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
 .score [aria-current] .name { font-weight: 700; }
 .score b { flex: none; font-variant-numeric: tabular-nums lining-nums; }
-.score i { font-style: normal; margin-left: .25rem; padding: 0 .3rem; border-radius: .25rem; background: var(--thread); }
+.score .icon { flex: none; font-style: normal; font-size: 1.1rem; line-height: 1; }
+.score .name { flex: 1; }
+.score em { font-style: normal; margin-left: .25rem; padding: 0 .3rem; border-radius: .25rem; background: var(--thread); }
+/* with six or more teams the others are just an animal and a score */
+.score .crowd li:not([aria-current]) .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.score .crowd li:not([aria-current]) { justify-content: center; }
 .bar { position: absolute; inset: auto 0 0; height: .3rem; display: flex; background: #0003; }
 .bar span { background: #fff; }
 .score [aria-current] .bar span { background: var(--ink-dark); }
@@ -181,8 +190,10 @@ legend { font-weight: 700; padding: 0 .5rem; }
   .score .several li:not([aria-current]), .score .crowd li { justify-content: center; padding-inline: .2rem; }
   .score .several li:not([aria-current]) .name, .score .crowd .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .score .several li[aria-current] { flex-grow: 3; }
-  .score .crowd li[aria-current] { flex-grow: 1.7; }
-  .score i { margin-left: .15rem; padding: 0 .15rem; }
+  .score .crowd li { height: 3rem; flex-direction: column; justify-content: center; gap: .1rem; }
+  .score .crowd b { font-size: .95rem; line-height: 1.1; }
+  .score .crowd li[aria-current] { flex-grow: 1.4; }
+  .score em { margin-left: .15rem; padding: 0 .15rem; }
   .record { width: 7rem; }
   .label { font-size: .85rem; }
   .call { gap: .5rem; }

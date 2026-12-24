@@ -21,7 +21,7 @@ export function reduce(s, a) {
   switch (a.type) {
     case 'start': {
       const pile = [...a.order];
-      const players = a.players.map((name) => ({ name, timeline: [pile.shift()] }));
+      const players = a.players.map((team) => ({ team, timeline: [pile.shift()] }));
       return { phase: 'place', target: a.target, years: a.years, players, turn: 0, card: pile.shift(), pile, slot: null, fresh: [] };
     }
     case 'select':

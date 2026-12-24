@@ -17,7 +17,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 70
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
@@ -37,6 +37,18 @@ jobs:
           key: lookups-${{ github.run_id }}
           restore-keys: lookups-
       - run: go run ./cmd/builddeck
+
+      # The recordings are in the repo. This makes any that are missing after a
+      # change to the songs. Without one, the game uses the browser's own voice.
+      - id: voice
+        run: python3 tools/voice.py --check >> "$GITHUB_OUTPUT"
+      - if: steps.voice.outputs.missing != '0'
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          python3 -m venv /tmp/voice
+          /tmp/voice/bin/pip install -q kokoro-onnx soundfile
+          /tmp/voice/bin/python tools/voice.py
 
       - uses: actions/upload-pages-artifact@v5
         with:
