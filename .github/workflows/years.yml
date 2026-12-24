@@ -1,11 +1,9 @@
 name: Check years
 
-# Looks up every song that isn't in cache.json yet, without a rush. Run it after
-# adding many songs, read the warnings, and commit the cache.json it leaves behind.
+# Looks up every song that hasn't been checked yet, without a rush. Run it from the
+# Actions tab after adding many songs, and read the warnings.
 on:
   workflow_dispatch:
-  push:
-    branches: ["check-years"]
 
 permissions:
   contents: read
@@ -20,8 +18,10 @@ jobs:
         with:
           go-version: stable
           cache: false
-      - run: go run ./cmd/builddeck -mb-budget 100m
-      - uses: actions/upload-artifact@v7
+      # Remembers earlier lookups, so only new songs hit Deezer and MusicBrainz.
+      - uses: actions/cache@v6
         with:
-          name: cache
           path: cache.json
+          key: lookups-${{ github.run_id }}
+          restore-keys: lookups-
+      - run: go run ./cmd/builddeck -mb-budget 100m

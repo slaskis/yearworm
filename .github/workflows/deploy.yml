@@ -30,7 +30,12 @@ jobs:
       - run: go test ./...
       - run: node --test test/*.test.mjs
 
-      # cache.json is in the repo, so only songs added since then are looked up.
+      # Remembers earlier lookups, so only new songs hit Deezer and MusicBrainz.
+      - uses: actions/cache@v6
+        with:
+          path: cache.json
+          key: lookups-${{ github.run_id }}
+          restore-keys: lookups-
       - run: go run ./cmd/builddeck
 
       # The recordings are in the repo. This makes any that are missing after a
