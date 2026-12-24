@@ -61,6 +61,11 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .switch input { flex: none; width: 1.75rem; height: 1.75rem; margin: .1rem 0 0; accent-color: var(--thread); }
 @media (min-width: 800px) { .switch { grid-column: 1 / -1; } }
 
+.mic.on { background: var(--thread); color: var(--ink-dark); text-decoration: none; font-weight: 700; }
+.mic-error { font-weight: 700; }
+.call .mic-error { min-height: 0; font-size: 1.05rem; }
+.mic-error:empty { display: none; }
+
 /* car mode: bigger targets and years, readable on a bumpy road */
 .car .slot { font-size: 2rem; }
 .car .slot.on { width: 5.5rem; }
