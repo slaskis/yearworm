@@ -335,8 +335,16 @@ function render() {
   const view = { setup: setupView, place: tableView, reveal: tableView, over: overView }[state.phase];
   const focus = document.activeElement?.dataset?.key;
   document.body.classList.toggle('car', setup.car && state.phase !== 'setup');
+  const turned = state.turn !== shownTurn;
+  const scrolled = document.querySelector('.board')?.scrollLeft;
   paintTeam();
   app.replaceChildren(...view());
+  // A long timeline scrolls sideways on a phone: keep the place, or show what was just revealed.
+  const table = document.querySelector('.board');
+  if (table) {
+    table.scrollLeft = turned || scrolled === undefined ? (table.scrollWidth - table.clientWidth) / 2 : scrolled;
+    table.querySelector('.right, .wrong')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
   if (focus) app.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
   paintPlayer();
   paintMic();
@@ -427,24 +435,40 @@ function slotName(t, i) {
   return `Between ${y(i - 1)} and ${y(i)}`;
 }
 
+// The timeline as two rows, like cards on a table: locked cards on top, this
+// turn's cards and the open spots below, lined up with where they belong.
+// Every card adds three columns (half a spot, the card, half a spot), so a spot
+// can tuck in under the edges of the two locked cards around it.
+function board(me, revealed) {
+  const wrong = revealed && !state.correct;
+  const row = wrong ? me.timeline.toSpliced(state.slot, 0, state.card) : me.timeline;
+  const loose = (c) => state.fresh.includes(c) || (wrong && c === state.card);
+  const cells = [];
+  row.forEach((c, i) => {
+    if (!revealed) cells.push(spot(me.timeline, i));
+    const look = !loose(c) ? 'locked' : c !== state.card ? (wrong ? 'fresh lost' : 'fresh') : wrong ? 'wrong' : 'fresh right';
+    cells.push(h('li', { class: loose(c) ? 'loose' : '', style: loose(c) ? `grid-column: ${3 * i + 3}` : `grid-column: ${3 * i + 2} / span 3` }, strip(c, look)));
+  });
+  if (!revealed) cells.push(spot(me.timeline, row.length));
+  const columns = row.map((c) => `var(--half) ${loose(c) ? 'var(--card)' : 'calc(var(--card) - 2 * var(--half))'} var(--half)`).join(' ');
+  return h('div', { class: 'board' },
+    h('ol', {
+      class: revealed ? 'rows revealed' : 'rows', 'aria-label': `${me.name}’s timeline`,
+      style: `--n: ${row.length}; --halves: ${2 + 2 * row.filter(loose).length}; grid-template-columns: var(--half) ${columns} var(--half)`,
+    }, h('li', { class: 'caption', 'aria-hidden': 'true' }, 'Locked in'), h('li', { class: 'caption', 'aria-hidden': 'true' }, 'This turn'), cells));
+}
+
+function spot(timeline, i) {
+  const on = state.slot === i;
+  return h('li', { class: 'loose', style: `grid-column: ${3 * i + 1} / span 2` }, h('button', {
+    class: on ? 'slot on' : 'slot', 'data-key': `slot${i}`, 'aria-pressed': String(on), 'aria-label': slotName(timeline, i),
+    onclick: () => dispatch({ type: 'select', slot: i }),
+  }, on ? '?' : '+'));
+}
+
 function tableView() {
   const me = state.players[state.turn];
   const revealed = state.phase === 'reveal';
-  const line = [];
-  // After a correct reveal the card is already in the timeline.
-  const others = revealed && state.correct ? me.timeline.filter((c) => c !== state.card) : me.timeline;
-  for (let i = 0; i <= others.length; i++) {
-    if (revealed) {
-      if (i === state.slot) line.push(h('li', {}, strip(state.card, state.correct ? 'right' : 'wrong')));
-    } else {
-      const on = state.slot === i;
-      line.push(h('li', { class: 'gap' }, h('button', {
-        class: on ? 'slot on' : 'slot', 'data-key': `slot${i}`, 'aria-pressed': String(on), 'aria-label': slotName(others, i),
-        onclick: () => dispatch({ type: 'select', slot: i }),
-      }, on ? '?' : '+')));
-    }
-    if (i < others.length) line.push(h('li', {}, strip(others[i], !state.fresh.includes(others[i]) ? '' : revealed && !state.correct ? 'lost' : 'fresh')));
-  }
   const risk = state.fresh.length;
   const again = revealed && state.correct && !reached(state);
   const nextName = state.players.length > 1 ? `Next: ${state.players[(state.turn + 1) % state.players.length].name}` : 'Next song';
@@ -466,7 +490,7 @@ function tableView() {
             h('button', { class: again ? 'primary alt' : 'primary', 'data-key': again ? 'bank' : 'go', onclick: () => dispatch({ type: 'next' }) },
               again ? `Lock in ${cards(risk)}` : state.correct ? 'Lock in and win' : nextName),
             micButton(),
-            clip.link && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer'))]
+            clip.link && !setup.car && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer'))]
         : [h('h2', { class: 'who' }, h('span', {}, me.name), h('small', {}, 'Your turn')),
           h('p', { class: 'hint' }),
           h('div', { class: 'actions' },
@@ -474,7 +498,7 @@ function tableView() {
             micButton(),
             // No dodging a hard song while cards are at risk.
             (!risk || clip.status === 'offline') && h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Swap song'))])),
-    h('ol', { class: 'line', 'aria-label': `${me.name}’s timeline` }, line),
+    board(me, revealed),
   ];
 }
 
