@@ -30,7 +30,7 @@ SOUNDS = {
     "Chattahoochee": "Chatta hoochie", "Lil Nas X": "Lil Nahz X", "Mr.": "Mister", "Achy": "Ake ee",
     "Live Like": "Liv Like", "Wichita": "Witcha taw", "Minogue": "Min ohg", "Eminem": "Em in em",
     "Hey Ya!": "Hey Yah", "Shaboozey": "Shuh boozy", "Rodrigo": "Rod reego", "Dasha": "Dah sha",
-    "Luckenbach": "Looken bock", "HUNTR/X": "Huntrix", "Auli'i": "Ow lee ee", "Cravalho": "Cra val yo", "B.J.": "B J", "Ray Parker Jr.": "Ray Parker Junior", "Wan'na": "Wanna",
+    "Luckenbach": "Looken bock", "HUNTR/X": "Huntrix", "Auli'i": "Ow lee ee", "Cravalho": "Cra val yo", "B. J.": "B J", "Ray Parker Jr.": "Ray Parker Junior", "Wan'na": "Wanna",
     "AWESOME!!!": "Awesome", "Do-Re-Mi": "Doh Ray Mee", "Keala": "Kay ah la", "Gaitán": "Guy tahn", "Idina": "Ih deena", "JAY-Z": "Jay Zee", "Dr.": "Doctor", "Ms.": "Miz", "D.R.E.": "D R E", "RUN DMC": "Run D M C", "Anderson .Paak": "Anderson Pack", "Kleerup": "Clear up",
     "C.R.E.A.M.": "Cream", "B.I.G.": "B I G", "The Notorious": "The Notorious", "2Pac": "Two Pock", "O.P.P.": "O P P", "TLC": "T L C",
     "T.R.O.Y.": "Troy", "C.L.": "C L", "N.Y.": "New York", "GZA": "Jizza", "EPMD": "E P M D", "HUMBLE.": "Humble", "INDUSTRY BABY": "Industry Baby",

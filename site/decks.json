@@ -2205,9 +2205,9 @@
   "name": "Hits",
   "cards": [
    {
-    "artist": "Audrey Hepburn",
+    "artist": "Andy Williams",
     "title": "Moon River",
-    "year": 1961
+    "year": 1962
    },
    {
     "artist": "Shirley Bassey",
@@ -2220,7 +2220,7 @@
     "year": 1968
    },
    {
-    "artist": "B.J. Thomas",
+    "artist": "B. J. Thomas",
     "title": "Raindrops Keep Fallin' on My Head",
     "year": 1969
    },
@@ -2230,7 +2230,7 @@
     "year": 1971
    },
    {
-    "artist": "Paul McCartney & Wings",
+    "artist": "Paul McCartney",
     "title": "Live and Let Die",
     "year": 1973
    },
@@ -2352,7 +2352,7 @@
    {
     "artist": "Seal",
     "title": "Kiss from a Rose",
-    "year": 1995
+    "year": 1994
    },
    {
     "artist": "Céline Dion",

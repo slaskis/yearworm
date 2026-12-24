@@ -1,12 +1,12 @@
 genre: Movies
 name: Hits
 
-1961 | Audrey Hepburn | Moon River
+1962 | Andy Williams | Moon River
 1964 | Shirley Bassey | Goldfinger
 1968 | Simon & Garfunkel | Mrs. Robinson
-1969 | B.J. Thomas | Raindrops Keep Fallin' on My Head
+1969 | B. J. Thomas | Raindrops Keep Fallin' on My Head
 1971 | Isaac Hayes | Theme from Shaft
-1973 | Paul McCartney & Wings | Live and Let Die
+1973 | Paul McCartney | Live and Let Die
 1977 | Bee Gees | Stayin' Alive
 1977 | Carly Simon | Nobody Does It Better
 1978 | John Travolta | You're the One That I Want
@@ -30,7 +30,7 @@ name: Hits
 1992 | Whitney Houston | I Will Always Love You
 1994 | Bruce Springsteen | Streets of Philadelphia
 1995 | Coolio | Gangsta's Paradise
-1995 | Seal | Kiss from a Rose
+1994 | Seal | Kiss from a Rose
 1997 | Céline Dion | My Heart Will Go On
 1997 | Will Smith | Men in Black
 1998 | Aerosmith | I Don't Want to Miss a Thing
