@@ -123,9 +123,8 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .rows .caption { grid-column: 1 / -1; grid-row: 1; justify-content: center; white-space: nowrap; font-size: .95rem; line-height: 1.2; }
 .rows .caption + .caption { grid-row: 3; margin-top: .15rem; }
 .rows .strip { width: auto; flex: 1; min-width: 0; min-height: 6rem; margin-inline: .15rem; font-size: .82rem; line-height: 1.1; }
-.rows .song, .rows .artist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 0 .2rem; margin-block: .25rem; }
-.rows .song { max-height: 3.3em; }
-.rows .artist { -webkit-line-clamp: 2; max-height: 2.2em; }
+.rows .strip .song, .rows .strip .artist { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 0 .2rem; margin-block: .25rem; }
+.rows .strip .artist { -webkit-line-clamp: 2; }
 .rows .loose .strip { position: relative; z-index: 2; }
 .rows.revealed { --half: .35rem; }
 .car .rows .year { font-size: 1.55rem; }
