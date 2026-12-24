@@ -25,6 +25,8 @@ button { cursor: pointer; border: 0; border-radius: .5rem; min-height: 3rem; -we
 .primary { background: var(--thread); color: var(--ink-dark); font-weight: 700; font-size: 1.25rem; padding: .6rem 1.5rem; }
 .primary:active { background: #f4b95e; }
 .primary:disabled { background: #7d86987a; color: #e2e5ec; cursor: default; }
+.alt { background: var(--paper); }
+.alt:active { background: #fff; }
 .quiet { background: none; padding: .5rem .75rem; text-decoration: underline; text-underline-offset: .2em; }
 a { color: inherit; padding: .75rem; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -98,7 +100,9 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .strip .song, .strip .artist { padding: .3rem .35rem; overflow-wrap: anywhere; }
 .strip .song { font-weight: 700; }
 .strip .year { background: var(--ink); color: #fff; font: 400 1.35rem/1.35 Slab, serif; }
-.strip.right { box-shadow: 0 0 0 4px var(--thread); animation: land .3s ease-out; }
+.strip.right { outline: 3px dashed var(--thread); outline-offset: 2px; animation: land .3s ease-out; }
+.strip.fresh { outline: 3px dashed var(--thread); outline-offset: 2px; }
+.strip.lost { opacity: .4; }
 .strip.wrong { border-style: dashed; opacity: .75; }
 @keyframes land { from { transform: translateY(-1.25rem); opacity: 0; } }
 .slot { width: 3rem; min-height: 6.5rem; border: 2px dashed var(--thread); background: none; color: var(--thread); font: 400 1.5rem Slab, serif; }

@@ -1,7 +1,7 @@
-import { initial, reduce } from './game.js';
+import { initial, reached, reduce } from './game.js';
 import { findPreview, FRESH_MS } from './deezer.js';
 
-const SAVE = 'yearworm-v1';
+const SAVE = 'yearworm-v2';
 const app = document.getElementById('app');
 const audio = document.getElementById('audio');
 
@@ -155,13 +155,16 @@ function announce() {
   }
   const me = state.players[state.turn];
   if (state.phase === 'place') {
+    if (state.fresh.length) return say('Next song.');
     const ys = [...new Set(me.timeline.map((c) => String(deck[c].year)))];
     return say(`${me.name}'s turn. You have ${names(ys)}.`);
   }
   if (setup.car) audio.pause();
   const c = deck[state.card];
-  const n = me.timeline.length;
-  say(`${state.correct ? 'Right!' : 'No.'} ${c.title}, by ${c.artist}, ${c.year}. ${me.name} has ${n} ${n === 1 ? 'card' : 'cards'}.`);
+  const n = state.fresh.length;
+  const then = !state.correct ? (n ? `You lose ${cards(n)}.` : '')
+    : reached(state) ? 'Lock in to win!' : `${cards(n)} at risk. Another song, or lock in?`;
+  say(`${state.correct ? 'Right!' : 'No.'} ${c.title}, by ${c.artist}, ${c.year}. ${then}`);
 }
 
 // Stops the screen from locking during a game. The browser drops the lock
@@ -189,6 +192,7 @@ function h(tag, props = {}, ...kids) {
   return el;
 }
 
+const cards = (n) => `${n} ${n === 1 ? 'card' : 'cards'}`;
 const names = (list) => new Intl.ListFormat('en').format(list);
 
 function render() {
@@ -214,7 +218,7 @@ function setupView() {
     class: 'setup', onsubmit: (e) => { e.preventDefault(); start(); },
   },
     h('h1', {}, 'Yearworm'),
-    h('p', { class: 'lead' }, 'Hear a song. Decide where it belongs on your timeline. Get the order right and you keep the card.'),
+    h('p', { class: 'lead' }, 'Hear a song. Decide where it belongs on your timeline. Keep going for more cards, or lock them in before a wrong guess loses them.'),
     h('fieldset', {}, h('legend', {}, 'Who’s playing?'), setup.names.map(row),
       setup.names.length < 8 && h('button', {
         class: 'quiet', type: 'button',
@@ -275,30 +279,35 @@ function tableView() {
         onclick: () => dispatch({ type: 'select', slot: i }),
       }, on ? '?' : '+')));
     }
-    if (i < others.length) line.push(h('li', {}, strip(others[i])));
+    if (i < others.length) line.push(h('li', {}, strip(others[i], !state.fresh.includes(others[i]) ? '' : revealed && !state.correct ? 'lost' : 'fresh')));
   }
-  const won = revealed && me.timeline.length >= state.target;
+  const risk = state.fresh.length;
+  const again = revealed && state.correct && !reached(state);
+  const nextName = state.players.length > 1 ? `Next: ${state.players[(state.turn + 1) % state.players.length].name}` : 'Next song';
   const c = deck[state.card];
   return [
     h('header', { class: 'players' },
       h('ol', {}, state.players.map((p, i) => h('li', { 'aria-current': i === state.turn ? 'true' : null },
-        h('span', {}, p.name), h('b', {}, `${p.timeline.length}/${state.target}`)))),
+        h('span', {}, p.name), h('b', {}, i === state.turn && risk ? `${p.timeline.length - risk} + ${risk}` : `${p.timeline.length}`, `/${state.target}`)))),
       h('button', { class: 'quiet', onclick: () => { if (confirm('End this game and start over?')) dispatch({ type: 'reset' }); } }, 'End game')),
     h('section', { class: 'stage' },
       h('button', { class: 'record', 'data-key': 'play', onclick: togglePlay }, h('span', { class: 'label' })),
       h('div', { class: 'call', 'aria-live': 'polite' }, revealed
         ? [h('h2', {}, state.correct ? 'Right on!' : 'Not this time.'),
           h('p', {}, `${c.title} by ${c.artist} came out in ${c.year}.`,
-            state.correct ? ` ${me.name} keeps the card.` : ' The card is out of the game.'),
+            !state.correct ? (risk ? ` You lose the ${cards(risk)} you hadn’t locked in.` : ' The card is out of the game.')
+              : again ? ` ${cards(risk)} at risk. Go for another, or lock in?` : ' That’s enough to win.'),
           h('div', { class: 'actions' },
-            h('button', { class: 'primary', 'data-key': 'go', onclick: () => dispatch({ type: 'next' }) },
-              won ? 'See the winner' : state.players.length > 1 ? `Next: ${state.players[(state.turn + 1) % state.players.length].name}` : 'Next song'),
+            again && h('button', { class: 'primary', 'data-key': 'go', onclick: () => dispatch({ type: 'again' }) }, 'Another song'),
+            h('button', { class: again ? 'primary alt' : 'primary', 'data-key': again ? 'bank' : 'go', onclick: () => dispatch({ type: 'next' }) },
+              again ? `Lock in ${cards(risk)}` : state.correct ? 'Lock in and win' : nextName),
             clip.link && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer'))]
         : [h('h2', {}, `${me.name}’s turn`),
           h('p', { class: 'hint' }),
           h('div', { class: 'actions' },
-            h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null, onclick: () => dispatch({ type: 'lock' }) }, 'Lock it in'),
-            h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Swap song'))])),
+            h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null, onclick: () => dispatch({ type: 'guess' }) }, 'Check it'),
+            // No dodging a hard song while cards are at risk.
+            (!risk || clip.status === 'offline') && h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Swap song'))])),
     h('ol', { class: 'line', 'aria-label': `${me.name}’s timeline` }, line),
   ];
 }
@@ -318,7 +327,7 @@ function paintPlayer() {
     ? 'Can’t get music from Deezer right now. Check the connection, then tap Retry.'
     : state.slot === null
       ? 'Play the song, then tap a + where it belongs.'
-      : `${slotName(state.players[state.turn].timeline, state.slot)}? Lock it in, or tap another spot.`;
+      : `${slotName(state.players[state.turn].timeline, state.slot)}? Check it, or tap another spot.`;
 }
 
 function overView() {

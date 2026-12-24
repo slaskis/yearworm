@@ -1,7 +1,8 @@
 # Yearworm
 
 A music timeline game for one shared screen, made for an iPad on the table.
-Play a 30-second clip, tap where the song belongs on your timeline, lock it in.
+Play a 30-second clip, tap where the song belongs on your timeline, check it.
+Guess as many songs as you like in a turn, but a wrong guess loses every card you haven't locked in.
 First to 5, 7 or 10 cards wins.
 
 It is a static site. Clips stream from Deezer during play, so it needs internet but no login.
