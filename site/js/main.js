@@ -476,6 +476,24 @@ function spot(timeline, i) {
   }, on ? ['?', h('small', {}, 'This song')] : '+'));
 }
 
+// One slim row for any number of teams. The bars show how far each one is from
+// winning; the gold part can still be lost.
+function scoreboard(risk) {
+  const tab = (p, i) => {
+    const mine = i === state.turn;
+    const n = p.timeline.length - (mine ? risk : 0);
+    const part = (count) => `width: ${100 * count / state.target}%`;
+    return h('li', { 'data-team': i % 8, 'aria-current': mine ? 'true' : null },
+      h('span', { class: 'name' }, p.name),
+      h('b', {}, String(n), mine && risk > 0 && h('i', {}, `+${risk}`)),
+      h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: part(n) }), mine && h('span', { class: 'risky', style: part(risk) })));
+  };
+  const size = state.players.length > 5 ? 'crowd' : state.players.length > 3 ? 'several' : 'few';
+  return h('header', { class: 'score' },
+    h('ol', { class: size, 'aria-label': `Cards per team. ${state.target} to win.` }, state.players.map(tab)),
+    h('button', { class: 'close', 'aria-label': 'End game', title: 'End game', onclick: () => { if (confirm('End this game and start over?')) dispatch({ type: 'reset' }); } }));
+}
+
 function tableView() {
   const me = state.players[state.turn];
   const revealed = state.phase === 'reveal';
@@ -484,10 +502,7 @@ function tableView() {
   const nextName = state.players.length > 1 ? `Next: ${state.players[(state.turn + 1) % state.players.length].name}` : 'Next song';
   const c = deck[state.card];
   return [
-    h('header', { class: 'players' },
-      h('ol', {}, state.players.map((p, i) => h('li', { 'data-team': i % 8, 'aria-current': i === state.turn ? 'true' : null },
-        h('span', {}, p.name), h('b', {}, i === state.turn && risk ? `${p.timeline.length - risk} + ${risk}` : `${p.timeline.length}`, `/${state.target}`)))),
-      h('button', { class: 'quiet', onclick: () => { if (confirm('End this game and start over?')) dispatch({ type: 'reset' }); } }, 'End game')),
+    scoreboard(risk),
     h('section', { class: 'stage' },
       h('button', { class: 'record', 'data-key': 'play', onclick: togglePlay }, h('span', { class: 'label' })),
       h('div', { class: 'call', 'aria-live': 'polite' }, revealed

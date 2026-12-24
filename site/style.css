@@ -91,14 +91,21 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .car .actions .quiet, .car .actions a { min-height: 4.5rem; display: inline-flex; align-items: center; }
 
 /* table */
-.players { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 2px dashed var(--thread); padding-bottom: .75rem; }
-.players ol { display: flex; flex-wrap: wrap; gap: .4rem; min-width: 0; }
-.players li { align-items: center; background: var(--denim); border: 2px solid var(--denim-light); display: flex; gap: .6rem; padding: .3rem .8rem; border-radius: .4rem; min-width: 0; }
-.players li[aria-current] { background: var(--paper); border-color: var(--paper); color: var(--ink-dark); font-weight: 700; font-size: 1.35rem; }
-.players li { white-space: nowrap; }
-.players li span { overflow: hidden; text-overflow: ellipsis; }
-.players b { font-variant-numeric: tabular-nums; }
-.players .quiet { flex: none; }
+.score { display: flex; align-items: center; gap: .5rem; }
+.score ol { flex: 1; display: flex; gap: .35rem; min-width: 0; }
+.score li { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .4rem; height: 2.4rem; padding: 0 .65rem .25rem; border-radius: .4rem; overflow: hidden; background: var(--denim); box-shadow: inset 0 0 0 1.5px var(--denim-light); }
+.score li[aria-current] { flex-grow: 1.8; background: var(--paper); color: var(--ink-dark); box-shadow: none; }
+.score .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.score [aria-current] .name { font-weight: 700; }
+.score b { flex: none; font-variant-numeric: tabular-nums lining-nums; }
+.score i { font-style: normal; margin-left: .25rem; padding: 0 .3rem; border-radius: .25rem; background: var(--thread); }
+.bar { position: absolute; inset: auto 0 0; height: .3rem; display: flex; background: #0003; }
+.bar span { background: #fff; }
+.score [aria-current] .bar span { background: var(--ink-dark); }
+.score [aria-current] .bar .risky { background: var(--thread); }
+.close { flex: none; width: 2.75rem; min-height: 2.75rem; margin-right: -.6rem; background: none; position: relative; opacity: .85; }
+.close::before, .close::after { content: ""; position: absolute; left: calc(50% - .55rem); top: calc(50% - 1px); width: 1.1rem; height: 2px; background: currentColor; transform: rotate(45deg); }
+.close::after { transform: rotate(-45deg); }
 .stage { flex: 1; display: flex; align-items: center; justify-content: center; gap: clamp(1.25rem, 5vw, 4rem); }
 .call { display: grid; gap: .9rem; width: min(100%, 34rem); min-width: 0; }
 .call p { min-height: 2.8em; font-size: 1.2rem; }
@@ -166,8 +173,16 @@ legend { font-weight: 700; padding: 0 .5rem; }
 @media (max-width: 640px) {
   main { gap: .9rem; padding-inline: 1rem; }
   .stage { flex: none; flex-direction: column; gap: 1.4rem; text-align: center; margin-top: .5rem; }
-  .players { gap: .25rem; }
-  .players li, .players li[aria-current] { padding: .25rem .6rem; font-size: 1.05rem; }
+  .score { gap: .25rem; }
+  .score ol { gap: .25rem; }
+  .score li { height: 2.25rem; padding-inline: .5rem; }
+  .score .name { font-size: .9rem; }
+  /* no room for every name: the others show their color and score */
+  .score .several li:not([aria-current]), .score .crowd li { justify-content: center; padding-inline: .2rem; }
+  .score .several li:not([aria-current]) .name, .score .crowd .name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .score .several li[aria-current] { flex-grow: 3; }
+  .score .crowd li[aria-current] { flex-grow: 1.7; }
+  .score i { margin-left: .15rem; padding: 0 .15rem; }
   .record { width: 7rem; }
   .label { font-size: .85rem; }
   .call { gap: .5rem; }
