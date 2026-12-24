@@ -335,20 +335,39 @@ function render() {
   const view = { setup: setupView, place: tableView, reveal: tableView, over: overView }[state.phase];
   const focus = document.activeElement?.dataset?.key;
   document.body.classList.toggle('car', setup.car && state.phase !== 'setup');
+  paintTeam();
   app.replaceChildren(...view());
   if (focus) app.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
   paintPlayer();
   paintMic();
 }
 
+// The whole screen takes the color of the team whose turn it is.
+let shownTurn = null;
+function paintTeam() {
+  const at = state.phase === 'over' ? (state.winners.length === 1 ? state.winners[0] : null) : state.turn ?? null;
+  const root = document.documentElement;
+  if (at === null) delete root.dataset.team; else root.dataset.team = at % 8;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--denim').trim();
+
+  const turn = state.phase === 'place' ? state.turn : null;
+  if (turn !== null && turn !== shownTurn && state.players.length > 1) {
+    document.querySelector('.handover')?.remove();
+    const flash = h('div', { class: 'handover', 'aria-hidden': 'true' }, h('span', {}, state.players[turn].name));
+    flash.addEventListener('animationend', (e) => { if (e.target === flash) flash.remove(); });
+    document.body.append(flash);
+  }
+  if (turn !== null || state.phase === 'setup') shownTurn = turn;
+}
+
 function setupView() {
   const row = (name, i) => h('div', { class: 'name-row' },
     h('input', {
-      value: name, placeholder: `Player ${i + 1}`, maxlength: 16, 'aria-label': `Name of player ${i + 1}`,
+      value: name, placeholder: `Team ${i + 1}`, maxlength: 16, 'aria-label': `Name of team ${i + 1}`,
       autocomplete: 'off', oninput: (e) => { setup.names[i] = e.target.value; },
     }),
     setup.names.length > 1 && h('button', {
-      class: 'quiet', type: 'button', 'aria-label': `Remove player ${i + 1}`,
+      class: 'quiet', type: 'button', 'aria-label': `Remove team ${i + 1}`,
       onclick: () => { setup.names.splice(i, 1); render(); },
     }, 'Remove'));
   return [h('form', {
@@ -360,7 +379,7 @@ function setupView() {
       setup.names.length < 8 && h('button', {
         class: 'quiet', type: 'button',
         onclick: () => { setup.names.push(''); render(); app.querySelectorAll('.name-row input')[setup.names.length - 1].focus(); },
-      }, 'Add player')),
+      }, 'Add team')),
     h('fieldset', { class: 'choices lists' }, h('legend', {}, 'Playlists'),
       lists.map((l) => h('label', {},
         h('input', {
@@ -391,7 +410,7 @@ function start() {
   misses = 0;
   dispatch({
     type: 'start', target: setup.target, years: deck.map((c) => c.year), order: shuffle(deck.map((_, i) => i)),
-    players: setup.names.map((n, i) => n.trim() || `Player ${i + 1}`),
+    players: setup.names.map((n, i) => n.trim() || `Team ${i + 1}`),
   });
 }
 
@@ -432,13 +451,13 @@ function tableView() {
   const c = deck[state.card];
   return [
     h('header', { class: 'players' },
-      h('ol', {}, state.players.map((p, i) => h('li', { 'aria-current': i === state.turn ? 'true' : null },
+      h('ol', {}, state.players.map((p, i) => h('li', { 'data-team': i % 8, 'aria-current': i === state.turn ? 'true' : null },
         h('span', {}, p.name), h('b', {}, i === state.turn && risk ? `${p.timeline.length - risk} + ${risk}` : `${p.timeline.length}`, `/${state.target}`)))),
       h('button', { class: 'quiet', onclick: () => { if (confirm('End this game and start over?')) dispatch({ type: 'reset' }); } }, 'End game')),
     h('section', { class: 'stage' },
       h('button', { class: 'record', 'data-key': 'play', onclick: togglePlay }, h('span', { class: 'label' })),
       h('div', { class: 'call', 'aria-live': 'polite' }, revealed
-        ? [h('h2', {}, state.correct ? 'Right on!' : 'Not this time.'),
+        ? [h('h2', {}, state.correct ? `Right on, ${me.name}!` : `Not this time, ${me.name}.`),
           h('p', {}, `${c.title} by ${c.artist} came out in ${c.year}.`,
             !state.correct ? (risk ? ` You lose the ${cards(risk)} you hadn’t locked in.` : ' The card is out of the game.')
               : again ? ` ${cards(risk)} at risk. Go for another, or lock in?` : ' That’s enough to win.'),
@@ -448,7 +467,7 @@ function tableView() {
               again ? `Lock in ${cards(risk)}` : state.correct ? 'Lock in and win' : nextName),
             micButton(),
             clip.link && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer'))]
-        : [h('h2', {}, `${me.name}’s turn`),
+        : [h('h2', { class: 'who' }, h('span', {}, me.name), h('small', {}, 'Your turn')),
           h('p', { class: 'hint' }),
           h('div', { class: 'actions' },
             h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null, onclick: () => dispatch({ type: 'guess' }) }, 'Check it'),
@@ -485,7 +504,7 @@ function overView() {
     h('ol', { class: 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, p.name), h('b', {}, String(p.timeline.length))))),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', onclick: () => { setup = { ...setup, names: state.players.map((p) => p.name), target: state.target }; dispatch({ type: 'reset' }); start(); } }, 'Play again'),
-      h('button', { class: 'quiet', onclick: () => { setup = { ...setup, names: state.players.map((p) => p.name), target: state.target }; dispatch({ type: 'reset' }); } }, 'Change players'))),
+      h('button', { class: 'quiet', onclick: () => { setup = { ...setup, names: state.players.map((p) => p.name), target: state.target }; dispatch({ type: 'reset' }); } }, 'Change teams'))),
   h('ol', { class: 'line', 'aria-label': 'Winning timeline' }, state.players[state.winners[0]].timeline.map((c) => h('li', {}, strip(c))))];
 }
 
