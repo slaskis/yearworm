@@ -180,29 +180,31 @@ func lookup(list []Card, cache map[string]cached, c *client, mbBudget time.Durat
 	todo := slices.Clone(list)
 	slices.SortStableFunc(todo, func(a, b Card) int { return min(a.Year, 1) - min(b.Year, 1) })
 	deadline := time.Now().Add(mbBudget)
-	failed, skipped := 0, 0
-	for _, s := range todo {
-		hit := cache[s.key()]
-		if hit.MBYear != 0 {
-			continue
+	todo = slices.DeleteFunc(todo, func(s Card) bool { return cache[s.key()].MBYear != 0 })
+	// Busy spells pass, so go around again for the songs that failed.
+	for pass := 1; pass <= 6 && len(todo) > 0; pass++ {
+		var again []Card
+		for _, s := range todo {
+			if time.Now().After(deadline) {
+				again = append(again, s)
+				continue
+			}
+			y, err := c.musicBrainz(s)
+			if errors.Is(err, errNoMatch) {
+				y = noYear
+			} else if err != nil {
+				again = append(again, s)
+				continue
+			}
+			hit := cache[s.key()]
+			hit.MBYear = y
+			cache[s.key()] = hit
 		}
-		if time.Now().After(deadline) {
-			skipped++
-			continue
-		}
-		y, err := c.musicBrainz(s)
-		switch {
-		case errors.Is(err, errNoMatch):
-			y = noYear
-		case err != nil:
-			failed++
-			continue
-		}
-		hit.MBYear = y
-		cache[s.key()] = hit
+		log.Printf("MusicBrainz, round %d: %d of %d songs answered", pass, len(todo)-len(again), len(todo))
+		todo = again
 	}
-	if failed+skipped > 0 {
-		log.Printf("MusicBrainz: %d lookups failed and %d ran out of time; the next run tries them again", failed, skipped)
+	if len(todo) > 0 {
+		log.Printf("MusicBrainz: %d songs not checked yet; the next run tries them again", len(todo))
 	}
 }
 

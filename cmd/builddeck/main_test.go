@@ -106,3 +106,26 @@ func TestMusicBrainzBudget(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+func TestMusicBrainzTriesAgain(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/search" {
+			io.WriteString(w, `{"data":[]}`)
+			return
+		}
+		if calls++; calls <= 4 { // busy for two whole rounds
+			w.WriteHeader(503)
+			return
+		}
+		io.WriteString(w, `{"recordings":[{"title":"Jolene","first-release-date":"1973","artist-credit":[{"name":"Dolly Parton"}]}]}`)
+	}))
+	defer srv.Close()
+	c := &client{http: srv.Client(), deezerURL: srv.URL, mbURL: srv.URL}
+	cache := map[string]cached{}
+	s := Card{Artist: "Dolly Parton", Title: "Jolene"}
+	lookup([]Card{s}, cache, c, time.Minute)
+	if got := cache[s.key()].MBYear; got != 1973 {
+		t.Fatalf("got %d", got)
+	}
+}
