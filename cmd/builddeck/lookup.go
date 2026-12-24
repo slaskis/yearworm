@@ -107,7 +107,7 @@ func (c *client) musicBrainz(s Card) (int, error) {
 // get waits gap before each request and retries when the server is busy.
 func (c *client) get(u string, gap time.Duration, v any) error {
 	var last error
-	for try := 0; try < 3; try++ {
+	for try := 0; try < 2; try++ {
 		time.Sleep(gap + time.Duration(try)*c.backoff)
 		req, err := http.NewRequest("GET", u, nil)
 		if err != nil {

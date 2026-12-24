@@ -12,7 +12,8 @@ It is a static site. Clips stream from Deezer during play, so it needs internet 
 2. In the repo, open Settings → Pages and set Source to **GitHub Actions**.
 3. Run the "Build deck and deploy" workflow again if the first run failed before step 2.
 
-The first build takes a few minutes, because MusicBrainz allows one request per second.
+The first build takes about five minutes. MusicBrainz is slow and often busy, so each run spends at
+most four minutes on it and the next run continues where it stopped.
 
 ## Car mode
 

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestParseSongs(t *testing.T) {
@@ -73,15 +74,34 @@ func TestBuild(t *testing.T) {
 	cache := map[string]cached{}
 	list := []Card{{Artist: "Dolly Parton", Title: "Jolene"}}
 	want := Card{Artist: "Dolly Parton", Title: "Jolene", Year: 1973, Deezer: 7}
-	if got := build(list, cache, c); len(got) != 1 || got[0] != want {
+	lookup(list, cache, c, time.Minute)
+	if got := build(list, cache); len(got) != 1 || got[0] != want {
 		t.Fatalf("got %+v", got)
 	}
 	before := calls
-	if got := build(list, cache, c); got[0] != want || calls != before {
+	lookup(list, cache, c, time.Minute)
+	if got := build(list, cache); got[0] != want || calls != before {
 		t.Fatalf("second build should come from cache: %+v, %d new calls", got, calls-before)
 	}
 	list[0].Year = 1974
-	if got := build(list, cache, c); got[0].Year != 1974 {
+	if got := build(list, cache); got[0].Year != 1974 {
 		t.Fatal("the year in the playlist must win")
+	}
+}
+
+func TestMusicBrainzBudget(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/search" {
+			t.Error("MusicBrainz called with no time left")
+		}
+		io.WriteString(w, `{"data":[{"id":7,"title":"Jolene","artist":{"name":"Dolly Parton"}}]}`)
+	}))
+	defer srv.Close()
+	c := &client{http: srv.Client(), deezerURL: srv.URL, mbURL: srv.URL}
+	cache := map[string]cached{}
+	list := []Card{{Artist: "Dolly Parton", Title: "Jolene", Year: 1973}}
+	lookup(list, cache, c, -1)
+	if got := build(list, cache); len(got) != 1 || got[0].Deezer != 7 {
+		t.Fatalf("got %+v", got)
 	}
 }

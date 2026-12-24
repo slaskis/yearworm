@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -26,6 +27,11 @@ type Card struct {
 	Year   int    `json:"year"`
 	Deezer int64  `json:"deezer,omitempty"`
 }
+
+func (c Card) key() string { return c.Artist + " | " + c.Title }
+
+// noYear in the cache means MusicBrainz answered but had no match.
+const noYear = -1
 
 type cached struct {
 	Deezer int64 `json:"deezer,omitempty"`
@@ -46,6 +52,7 @@ func main() {
 	out := flag.String("out", "site/decks.json", "file to write")
 	cachePath := flag.String("cache", "cache.json", "lookup cache")
 	offline := flag.Bool("offline", false, "skip all lookups (cached results are still used)")
+	mbBudget := flag.Duration("mb-budget", 4*time.Minute, "how long to spend on MusicBrainz")
 	flag.Parse()
 	log.SetFlags(0)
 
@@ -64,13 +71,16 @@ func main() {
 		log.Fatal(err)
 	}
 
-	var c *client
 	if !*offline {
-		c = newClient(userAgent())
+		var all []Card
+		for _, p := range lists {
+			all = append(all, p.Cards...)
+		}
+		lookup(all, cache, newClient(userAgent()), *mbBudget)
 	}
 	for i := range lists {
 		p := &lists[i]
-		p.Cards = build(p.Cards, cache, c)
+		p.Cards = build(p.Cards, cache)
 		if len(p.Cards) < minSongs {
 			log.Fatalf("%s: only %d usable songs, need at least %d", p.ID, len(p.Cards), minSongs)
 		}
@@ -120,39 +130,71 @@ func readPlaylists(dir string) ([]Playlist, error) {
 	return lists, nil
 }
 
-// build resolves every song. A nil client means offline. cache is updated in place.
-func build(list []Card, cache map[string]cached, c *client) []Card {
+// lookup fills the cache for every song it doesn't know yet. Deezer goes first,
+// because the game needs it. MusicBrainz is often overloaded and mostly just
+// double-checks years, so it gets a time budget. What it doesn't reach is picked
+// up by the next run, since the cache is kept between runs.
+func lookup(list []Card, cache map[string]cached, c *client, mbBudget time.Duration) {
+	for _, s := range list {
+		hit := cache[s.key()]
+		if hit.Deezer != 0 {
+			continue
+		}
+		id, err := c.deezer(s)
+		if err != nil {
+			warn("%s: Deezer: %v (the game will search for it instead)", s.key(), err)
+			continue
+		}
+		hit.Deezer = id
+		cache[s.key()] = hit
+	}
+
+	// Songs without a year can't be used at all until they have one.
+	todo := slices.Clone(list)
+	slices.SortStableFunc(todo, func(a, b Card) int { return min(a.Year, 1) - min(b.Year, 1) })
+	deadline := time.Now().Add(mbBudget)
+	failed, skipped := 0, 0
+	for _, s := range todo {
+		hit := cache[s.key()]
+		if hit.MBYear != 0 {
+			continue
+		}
+		if time.Now().After(deadline) {
+			skipped++
+			continue
+		}
+		y, err := c.musicBrainz(s)
+		switch {
+		case errors.Is(err, errNoMatch):
+			y = noYear
+		case err != nil:
+			failed++
+			continue
+		}
+		hit.MBYear = y
+		cache[s.key()] = hit
+	}
+	if failed+skipped > 0 {
+		log.Printf("MusicBrainz: %d lookups failed and %d ran out of time; the next run tries them again", failed, skipped)
+	}
+}
+
+// build settles the year of each song and adds what the cache knows.
+func build(list []Card, cache map[string]cached) []Card {
 	var deck []Card
 	for _, s := range list {
-		key := s.Artist + " | " + s.Title
-		hit := cache[key]
-		if c != nil && hit.Deezer == 0 {
-			id, err := c.deezer(s)
-			if err != nil {
-				warn("%s: Deezer: %v (the game will search for it instead)", key, err)
-			}
-			hit.Deezer = id
-		}
-		if c != nil && hit.MBYear == 0 {
-			y, err := c.musicBrainz(s)
-			if err != nil {
-				log.Printf("%s: MusicBrainz: %v", key, err)
-			}
-			hit.MBYear = y
-		}
-		if hit != (cached{}) {
-			cache[key] = hit
-		}
+		hit := cache[s.key()]
+		mb := max(hit.MBYear, 0) // noYear counts as unknown
 		switch {
-		case s.Year == 0 && hit.MBYear == 0:
-			warn("%s: skipped, no year given and none found", key)
+		case s.Year == 0 && mb == 0:
+			warn("%s: skipped, no year given and none found", s.key())
 			continue
 		case s.Year == 0:
-			s.Year = hit.MBYear
-			log.Printf("%s: using MusicBrainz year %d", key, s.Year)
-		case hit.MBYear != 0 && hit.MBYear < s.Year:
+			s.Year = mb
+			log.Printf("%s: using MusicBrainz year %d", s.key(), s.Year)
+		case mb != 0 && mb < s.Year:
 			// Only an EARLIER date is suspicious; a later one is usually a reissue.
-			warn("%s: the playlist says %d but MusicBrainz has a release from %d", key, s.Year, hit.MBYear)
+			warn("%s: the playlist says %d but MusicBrainz has a release from %d", s.key(), s.Year, mb)
 		}
 		s.Deezer = hit.Deezer
 		deck = append(deck, s)

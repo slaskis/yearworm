@@ -58,7 +58,7 @@ name: Country
 1982 | Willie Nelson | Always on My Mind
 1982 | Alabama | Mountain Music
 1982 | George Strait | Amarillo by Morning
-1983 | Kenny Rogers | Islands in the Stream
+1983 | Dolly Parton | Islands in the Stream (with Kenny Rogers)
 1985 | The Highwaymen | Highwayman
 1986 | Dwight Yoakam | Guitars, Cadillacs
 1987 | Randy Travis | Forever and Ever, Amen
@@ -103,12 +103,12 @@ name: Country
 2014 | Little Big Town | Girl Crush
 2015 | Chris Stapleton | Tennessee Whiskey
 2015 | Thomas Rhett | Die a Happy Man
-2016 | Maren Morris | My Church
-2017 | Midland | Drinkin' Problem
+2015 | Maren Morris | My Church
+2016 | Midland | Drinkin' Problem
 2017 | Tyler Childers | Feathered Indians
 2018 | Dan + Shay | Tequila
 2018 | Kacey Musgraves | Space Cowboy
-2019 | Lil Nas X | Old Town Road
+2018 | Lil Nas X | Old Town Road
 2019 | Blake Shelton | God's Country
 2020 | Chris Stapleton | Starting Over
 2021 | Walker Hayes | Fancy Like
