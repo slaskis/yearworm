@@ -335,16 +335,8 @@ function render() {
   const view = { setup: setupView, place: tableView, reveal: tableView, over: overView }[state.phase];
   const focus = document.activeElement?.dataset?.key;
   document.body.classList.toggle('car', setup.car && state.phase !== 'setup');
-  const turned = state.turn !== shownTurn;
-  const scrolled = document.querySelector('.board')?.scrollLeft;
   paintTeam();
   app.replaceChildren(...view());
-  // A long timeline scrolls sideways on a phone: keep the place, or show what was just revealed.
-  const table = document.querySelector('.board');
-  if (table) {
-    table.scrollLeft = turned || scrolled === undefined ? (table.scrollWidth - table.clientWidth) / 2 : scrolled;
-    table.querySelector('.right, .wrong')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-  }
   if (focus) app.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
   paintPlayer();
   paintMic();
@@ -422,9 +414,9 @@ function start() {
   });
 }
 
-function strip(i, cls = '') {
+function strip(i) {
   const c = deck[i];
-  return h('div', { class: `strip ${cls}`, style: `--ink: var(--d${Math.min(7, Math.max(0, Math.floor((c.year - 1950) / 10)))})` },
+  return h('div', { class: 'strip', style: `--ink: var(--d${Math.min(7, Math.max(0, Math.floor((c.year - 1950) / 10)))})` },
     h('span', { class: 'song' }, c.title), h('span', { class: 'year' }, String(c.year)), h('span', { class: 'artist' }, c.artist));
 }
 
@@ -435,35 +427,29 @@ function slotName(t, i) {
   return `Between ${y(i - 1)} and ${y(i)}`;
 }
 
-// The timeline as two rows, like cards on a table: locked cards on top, this
-// turn's cards and the open spots below, lined up with where they belong.
-// Every card adds three columns (half a spot, the card, half a spot), so a spot
-// can tuck in under the edges of the two locked cards around it.
+// One timeline. Tabs show which cards are locked in and which can still be lost.
 function board(me, revealed) {
   const wrong = revealed && !state.correct;
   const row = wrong ? me.timeline.toSpliced(state.slot, 0, state.card) : me.timeline;
-  const loose = (c) => state.fresh.includes(c) || (wrong && c === state.card);
   const cells = [];
   row.forEach((c, i) => {
     if (!revealed) cells.push(spot(me.timeline, i));
-    const look = !loose(c) ? 'locked' : c !== state.card ? (wrong ? 'fresh lost' : 'fresh') : wrong ? 'wrong' : 'fresh right';
-    cells.push(h('li', { class: loose(c) ? 'loose' : '', style: loose(c) ? `grid-column: ${3 * i + 3}` : `grid-column: ${3 * i + 2} / span 3` }, strip(c, look)));
+    const now = revealed && c === state.card;
+    const [look, tab] = now && wrong ? ['wrong', 'Wrong spot']
+      : !state.fresh.includes(c) ? ['locked', 'Locked']
+        : wrong ? ['lost', 'Lost'] : [now ? 'fresh right' : 'fresh', 'At risk'];
+    cells.push(h('li', { class: `held ${look}` }, h('span', { class: 'tab' }, tab), strip(c)));
   });
   if (!revealed) cells.push(spot(me.timeline, row.length));
-  const columns = row.map((c) => `var(--half) ${loose(c) ? 'var(--card)' : 'calc(var(--card) - 2 * var(--half))'} var(--half)`).join(' ');
-  return h('div', { class: 'board' },
-    h('ol', {
-      class: revealed ? 'rows revealed' : 'rows', 'aria-label': `${me.name}’s timeline`,
-      style: `--n: ${row.length}; --halves: ${2 + 2 * row.filter(loose).length}; grid-template-columns: var(--half) ${columns} var(--half)`,
-    }, h('li', { class: 'caption', 'aria-hidden': 'true' }, 'Locked in'), h('li', { class: 'caption', 'aria-hidden': 'true' }, 'This turn'), cells));
+  return h('ol', { class: 'line board', 'aria-label': `${me.name}’s timeline` }, cells);
 }
 
 function spot(timeline, i) {
   const on = state.slot === i;
-  return h('li', { class: 'loose', style: `grid-column: ${3 * i + 1} / span 2` }, h('button', {
+  return h('li', { class: 'gap' }, h('button', {
     class: on ? 'slot on' : 'slot', 'data-key': `slot${i}`, 'aria-pressed': String(on), 'aria-label': slotName(timeline, i),
     onclick: () => dispatch({ type: 'select', slot: i }),
-  }, on ? '?' : '+'));
+  }, on ? ['?', h('small', {}, 'This song')] : '+'));
 }
 
 function tableView() {
