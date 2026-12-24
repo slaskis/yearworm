@@ -1,0 +1,43 @@
+genre: Movies
+name: Family
+
+1939 | Judy Garland | Over the Rainbow
+1940 | Cliff Edwards | When You Wish Upon a Star
+1964 | Julie Andrews | A Spoonful of Sugar
+1965 | Julie Andrews | Do-Re-Mi
+1967 | Phil Harris | The Bare Necessities
+1967 | Louis Prima | I Wan'na Be Like You
+1971 | Gene Wilder | Pure Imagination
+1979 | Kermit | Rainbow Connection
+1986 | Linda Ronstadt | Somewhere Out There
+1989 | Samuel E. Wright | Under the Sea
+1989 | Jodi Benson | Part of Your World
+1991 | Céline Dion | Beauty and the Beast
+1992 | Peabo Bryson | A Whole New World
+1994 | Elton John | Can You Feel the Love Tonight
+1994 | Carmen Twillie | Circle of Life
+1995 | Randy Newman | You've Got a Friend in Me
+1995 | Judy Kuhn | Colors of the Wind
+1998 | Donny Osmond | I'll Make a Man Out of You
+1998 | Lea Salonga | Reflection
+1999 | Phil Collins | You'll Be in My Heart
+1999 | Smash Mouth | All Star
+2001 | Smash Mouth | I'm a Believer
+2006 | Rascal Flatts | Life Is a Highway
+2010 | Mandy Moore | When Will My Life Begin
+2013 | Idina Menzel | Let It Go
+2013 | Kristen Bell | Do You Want to Build a Snowman?
+2013 | Pharrell Williams | Happy
+2014 | Tegan and Sara | Everything Is AWESOME!!!
+2016 | Auli'i Cravalho | How Far I'll Go
+2016 | Dwayne Johnson | You're Welcome
+2016 | Shakira | Try Everything
+2016 | Justin Timberlake | Can't Stop the Feeling!
+2017 | Miguel | Remember Me
+2017 | Keala Settle | This Is Me
+2019 | Idina Menzel | Into the Unknown
+2021 | Jessica Darrow | Surface Pressure
+2021 | Carolina Gaitán | We Don't Talk About Bruno
+2023 | Ariana DeBose | This Wish
+2024 | Auli'i Cravalho | Beyond
+2025 | HUNTR/X | Golden

@@ -57,7 +57,7 @@ func TestBuild(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		if r.URL.Path == "/search" {
-			io.WriteString(w, `{"data":[{"id":7,"title":"Jolene","artist":{"name":"Dolly Parton"},"album":{"title":"Jolene"}}]}`)
+			io.WriteString(w, `{"data":[{"id":7,"title":"Jolene","explicit_lyrics":true,"artist":{"name":"Dolly Parton"},"album":{"title":"Jolene"}}]}`)
 			return
 		}
 		if busy { // the first call fails the way MusicBrainz does when overloaded
@@ -74,7 +74,7 @@ func TestBuild(t *testing.T) {
 	c := &client{http: srv.Client(), deezerURL: srv.URL, mbURL: srv.URL}
 	cache := map[string]cached{}
 	list := []Card{{Artist: "Dolly Parton", Title: "Jolene"}}
-	want := Card{Artist: "Dolly Parton", Title: "Jolene", Year: 1973, Deezer: 7}
+	want := Card{Artist: "Dolly Parton", Title: "Jolene", Year: 1973, Deezer: 7, Explicit: true}
 	lookup(list, cache, c, time.Minute)
 	if got := build(list, cache); len(got) != 1 || got[0] != want {
 		t.Fatalf("got %+v", got)

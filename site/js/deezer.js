@@ -46,11 +46,11 @@ function check(res) {
   return res;
 }
 
-const usable = (t) => t && t.preview && t.readable !== false;
 const result = (t) => ({ url: t.preview, link: t.link, at: Date.now() });
 
 // Returns {url, link, at}, or null when Deezer has no playable version here.
-export async function findPreview(card) {
+export async function findPreview(card, clean = false) {
+  const usable = (t) => t && t.preview && t.readable !== false && !(clean && t.explicit_lyrics);
   if (card.deezer) {
     const t = check(await jsonp(`/track/${card.deezer}`, {}));
     if (usable(t)) return result(t);

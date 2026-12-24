@@ -16,6 +16,16 @@ It is a static site. Clips stream from Deezer during play, so it needs internet 
 The first build takes about five minutes. MusicBrainz is slow and often busy, so each run spends at
 most four minutes on it and the next run continues where it stopped.
 
+## Rules
+
+- Place the song on your timeline. Right: go for another, or lock your cards in. Wrong: you lose
+  every card you haven't locked in.
+- Every team starts with two tokens. Naming the artist and the title earns one, up to five.
+- A token skips a song. It also pays for a steal: once a team has picked a spot, another team can
+  pick a different one. If the first team is wrong and the thief is right, the thief gets the card.
+- Teams can have their own number of cards to win, so kids can start ahead.
+- Songs you haven't heard come first. That memory is kept in the browser.
+
 ## Car mode
 
 Tick "Car mode" before starting. The game reads out whose turn it is, the years on their
@@ -29,7 +39,7 @@ commit `site/voice`. Change the voice or fix a pronunciation at the top of `tool
 Teams are in `site/js/teams.js`.
 
 **Voice answers** (experimental) lets players answer by voice. When the clip ends or is paused,
-say "1985", "before 1970" or "between 1970 and 1980", then "yes". After a right answer, say
+say the artist and title for a token, and "1985", "before 1970" or "between 1970 and 1980", then "yes". After a right answer, say
 "another" or "lock in". It needs a browser with speech recognition and a connection. On an iPad,
 use Safari itself, because recognition is unreliable from the Home Screen.
 

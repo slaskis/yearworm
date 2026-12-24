@@ -1,7 +1,7 @@
 // Lets the game open and reload without a signal. Network first, so a deploy
 // shows up right away. Music is on other domains and is never cached here.
 const CACHE = 'yearworm';
-const FILES = ['./', 'style.css', 'decks.json', 'manifest.webmanifest', 'icon.png', 'js/main.js', 'js/game.js', 'js/deezer.js', 'js/voice.js', 'js/teams.js', 'js/lines.js', 'js/speech.js', 'voice/lines.json',
+const FILES = ['./', 'style.css', 'decks.json', 'manifest.webmanifest', 'icon.png', 'js/main.js', 'js/game.js', 'js/deezer.js', 'js/voice.js', 'js/songs.js', 'js/teams.js', 'js/lines.js', 'js/speech.js', 'voice/lines.json',
   'fonts/alfa-slab-one-latin-400-normal.woff2', 'fonts/zilla-slab-latin-500-normal.woff2', 'fonts/zilla-slab-latin-700-normal.woff2'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

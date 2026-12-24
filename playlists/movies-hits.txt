@@ -1,0 +1,45 @@
+genre: Movies
+name: Hits
+
+1961 | Audrey Hepburn | Moon River
+1964 | Shirley Bassey | Goldfinger
+1968 | Simon & Garfunkel | Mrs. Robinson
+1969 | B.J. Thomas | Raindrops Keep Fallin' on My Head
+1971 | Isaac Hayes | Theme from Shaft
+1973 | Paul McCartney & Wings | Live and Let Die
+1977 | Bee Gees | Stayin' Alive
+1977 | Carly Simon | Nobody Does It Better
+1978 | John Travolta | You're the One That I Want
+1978 | Frankie Valli | Grease
+1980 | Irene Cara | Fame
+1980 | Dolly Parton | 9 to 5
+1980 | Blondie | Call Me
+1982 | Survivor | Eye of the Tiger
+1982 | Joe Cocker | Up Where We Belong
+1983 | Irene Cara | Flashdance... What a Feeling
+1984 | Ray Parker Jr. | Ghostbusters
+1984 | Kenny Loggins | Footloose
+1984 | Stevie Wonder | I Just Called to Say I Love You
+1984 | Prince | Purple Rain
+1985 | Huey Lewis & The News | The Power of Love
+1985 | Simple Minds | Don't You (Forget About Me)
+1986 | Kenny Loggins | Danger Zone
+1986 | Berlin | Take My Breath Away
+1987 | Bill Medley | (I've Had) The Time of My Life
+1991 | Bryan Adams | (Everything I Do) I Do It for You
+1992 | Whitney Houston | I Will Always Love You
+1994 | Bruce Springsteen | Streets of Philadelphia
+1995 | Coolio | Gangsta's Paradise
+1995 | Seal | Kiss from a Rose
+1997 | Céline Dion | My Heart Will Go On
+1997 | Will Smith | Men in Black
+1998 | Aerosmith | I Don't Want to Miss a Thing
+1998 | Goo Goo Dolls | Iris
+1999 | Madonna | Beautiful Stranger
+2002 | Eminem | Lose Yourself
+2012 | Adele | Skyfall
+2015 | Wiz Khalifa | See You Again
+2018 | Lady Gaga | Shallow
+2022 | Lady Gaga | Hold My Hand
+2023 | Billie Eilish | What Was I Made For?
+2023 | Dua Lipa | Dance The Night

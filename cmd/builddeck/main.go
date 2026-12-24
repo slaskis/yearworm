@@ -22,11 +22,12 @@ import (
 )
 
 type Card struct {
-	Artist string `json:"artist"`
-	Title  string `json:"title"`
-	Year   int    `json:"year"`
-	Deezer int64  `json:"deezer,omitempty"`
-	Lang   string `json:"lang,omitempty"` // read aloud in this language, if not English
+	Artist   string `json:"artist"`
+	Title    string `json:"title"`
+	Year     int    `json:"year"`
+	Deezer   int64  `json:"deezer,omitempty"`
+	Lang     string `json:"lang,omitempty"` // read aloud in this language, if not English
+	Explicit bool   `json:"explicit,omitempty"`
 }
 
 func (c Card) key() string { return c.Artist + " | " + c.Title }
@@ -35,8 +36,9 @@ func (c Card) key() string { return c.Artist + " | " + c.Title }
 const noYear = -1
 
 type cached struct {
-	Deezer int64 `json:"deezer,omitempty"`
-	MBYear int   `json:"mbYear,omitempty"`
+	Deezer int64  `json:"deezer,omitempty"`
+	MBYear int    `json:"mbYear,omitempty"`
+	Lyrics string `json:"lyrics,omitempty"` // "clean" or "explicit", according to Deezer
 }
 
 // Playlist is one file in playlists/. Its ID is the file name.
@@ -86,13 +88,16 @@ func main() {
 		if len(p.Cards) < minSongs {
 			log.Fatalf("%s: only %d usable songs, need at least %d", p.ID, len(p.Cards), minSongs)
 		}
-		withID := 0
+		withID, explicit := 0, 0
 		for _, d := range p.Cards {
 			if d.Deezer != 0 {
 				withID++
 			}
+			if d.Explicit {
+				explicit++
+			}
 		}
-		log.Printf("%s, %s: %d songs, %d with a Deezer ID", p.Genre, p.Name, len(p.Cards), withID)
+		log.Printf("%s, %s: %d songs, %d with a Deezer ID, %d explicit", p.Genre, p.Name, len(p.Cards), withID, explicit)
 	}
 	if err := writeJSON(*out, lists); err != nil {
 		log.Fatal(err)
@@ -164,15 +169,18 @@ func readPlaylists(dir string) ([]Playlist, error) {
 func lookup(list []Card, cache map[string]cached, c *client, mbBudget time.Duration) {
 	for _, s := range list {
 		hit := cache[s.key()]
-		if hit.Deezer != 0 {
+		if hit.Deezer != 0 && hit.Lyrics != "" {
 			continue
 		}
-		id, err := c.deezer(s)
+		t, err := c.deezer(s, hit.Deezer)
 		if err != nil {
 			warn("%s: Deezer: %v (the game will search for it instead)", s.key(), err)
 			continue
 		}
-		hit.Deezer = id
+		hit.Deezer, hit.Lyrics = t.ID, "clean"
+		if t.Explicit {
+			hit.Lyrics = "explicit"
+		}
 		cache[s.key()] = hit
 	}
 
@@ -225,7 +233,7 @@ func build(list []Card, cache map[string]cached) []Card {
 			// Only an EARLIER date is suspicious; a later one is usually a reissue.
 			warn("%s: the playlist says %d but MusicBrainz has a release from %d", s.key(), s.Year, mb)
 		}
-		s.Deezer = hit.Deezer
+		s.Deezer, s.Explicit = hit.Deezer, hit.Lyrics == "explicit"
 		deck = append(deck, s)
 	}
 	return deck

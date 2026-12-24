@@ -25,6 +25,7 @@ type deezerTrack struct {
 	ID           int64  `json:"id"`
 	Title        string `json:"title"`
 	TitleVersion string `json:"title_version"`
+	Explicit     bool   `json:"explicit_lyrics"`
 	Artist       struct {
 		Name string `json:"name"`
 	} `json:"artist"`
@@ -33,7 +34,14 @@ type deezerTrack struct {
 	} `json:"album"`
 }
 
-func (c *client) deezer(s Card) (int64, error) {
+// deezer finds the track for a song. A known ID only refreshes its details.
+func (c *client) deezer(s Card, id int64) (*deezerTrack, error) {
+	if id != 0 {
+		var t deezerTrack
+		if err := c.get(fmt.Sprintf("%s/track/%d", c.deezerURL, id), c.deezerGap, &t); err == nil && t.ID == id {
+			return &t, nil
+		}
+	}
 	title := strings.ReplaceAll(baseTitle(s.Title), `"`, "")
 	var near []string
 	for _, q := range []string{
@@ -48,22 +56,22 @@ func (c *client) deezer(s Card) (int64, error) {
 		}
 		u := c.deezerURL + "/search?limit=25&q=" + url.QueryEscape(q)
 		if err := c.get(u, c.deezerGap, &res); err != nil {
-			return 0, err
+			return nil, err
 		}
 		if res.Error != nil {
-			return 0, errors.New(res.Error.Message)
+			return nil, errors.New(res.Error.Message)
 		}
 		if t := pick(s, res.Data); t != nil {
-			return t.ID, nil
+			return t, nil
 		}
 		for _, t := range res.Data[:min(4, len(res.Data))] {
 			near = append(near, t.Artist.Name+" | "+t.Title)
 		}
 	}
 	if len(near) > 0 {
-		return 0, fmt.Errorf("%w; Deezer has: %s", errNoMatch, strings.Join(near, "; "))
+		return nil, fmt.Errorf("%w; Deezer has: %s", errNoMatch, strings.Join(near, "; "))
 	}
-	return 0, errNoMatch
+	return nil, errNoMatch
 }
 
 // pick returns the first original recording. Whether it is playable is left to

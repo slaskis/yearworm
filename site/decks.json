@@ -2200,6 +2200,430 @@
   ]
  },
  {
+  "id": "movies-hits",
+  "genre": "Movies",
+  "name": "Hits",
+  "cards": [
+   {
+    "artist": "Audrey Hepburn",
+    "title": "Moon River",
+    "year": 1961
+   },
+   {
+    "artist": "Shirley Bassey",
+    "title": "Goldfinger",
+    "year": 1964
+   },
+   {
+    "artist": "Simon & Garfunkel",
+    "title": "Mrs. Robinson",
+    "year": 1968
+   },
+   {
+    "artist": "B.J. Thomas",
+    "title": "Raindrops Keep Fallin' on My Head",
+    "year": 1969
+   },
+   {
+    "artist": "Isaac Hayes",
+    "title": "Theme from Shaft",
+    "year": 1971
+   },
+   {
+    "artist": "Paul McCartney & Wings",
+    "title": "Live and Let Die",
+    "year": 1973
+   },
+   {
+    "artist": "Bee Gees",
+    "title": "Stayin' Alive",
+    "year": 1977
+   },
+   {
+    "artist": "Carly Simon",
+    "title": "Nobody Does It Better",
+    "year": 1977
+   },
+   {
+    "artist": "John Travolta",
+    "title": "You're the One That I Want",
+    "year": 1978
+   },
+   {
+    "artist": "Frankie Valli",
+    "title": "Grease",
+    "year": 1978
+   },
+   {
+    "artist": "Irene Cara",
+    "title": "Fame",
+    "year": 1980
+   },
+   {
+    "artist": "Dolly Parton",
+    "title": "9 to 5",
+    "year": 1980
+   },
+   {
+    "artist": "Blondie",
+    "title": "Call Me",
+    "year": 1980
+   },
+   {
+    "artist": "Survivor",
+    "title": "Eye of the Tiger",
+    "year": 1982
+   },
+   {
+    "artist": "Joe Cocker",
+    "title": "Up Where We Belong",
+    "year": 1982
+   },
+   {
+    "artist": "Irene Cara",
+    "title": "Flashdance... What a Feeling",
+    "year": 1983
+   },
+   {
+    "artist": "Ray Parker Jr.",
+    "title": "Ghostbusters",
+    "year": 1984
+   },
+   {
+    "artist": "Kenny Loggins",
+    "title": "Footloose",
+    "year": 1984
+   },
+   {
+    "artist": "Stevie Wonder",
+    "title": "I Just Called to Say I Love You",
+    "year": 1984
+   },
+   {
+    "artist": "Prince",
+    "title": "Purple Rain",
+    "year": 1984
+   },
+   {
+    "artist": "Huey Lewis & The News",
+    "title": "The Power of Love",
+    "year": 1985
+   },
+   {
+    "artist": "Simple Minds",
+    "title": "Don't You (Forget About Me)",
+    "year": 1985
+   },
+   {
+    "artist": "Kenny Loggins",
+    "title": "Danger Zone",
+    "year": 1986
+   },
+   {
+    "artist": "Berlin",
+    "title": "Take My Breath Away",
+    "year": 1986
+   },
+   {
+    "artist": "Bill Medley",
+    "title": "(I've Had) The Time of My Life",
+    "year": 1987
+   },
+   {
+    "artist": "Bryan Adams",
+    "title": "(Everything I Do) I Do It for You",
+    "year": 1991
+   },
+   {
+    "artist": "Whitney Houston",
+    "title": "I Will Always Love You",
+    "year": 1992
+   },
+   {
+    "artist": "Bruce Springsteen",
+    "title": "Streets of Philadelphia",
+    "year": 1994
+   },
+   {
+    "artist": "Coolio",
+    "title": "Gangsta's Paradise",
+    "year": 1995
+   },
+   {
+    "artist": "Seal",
+    "title": "Kiss from a Rose",
+    "year": 1995
+   },
+   {
+    "artist": "Céline Dion",
+    "title": "My Heart Will Go On",
+    "year": 1997
+   },
+   {
+    "artist": "Will Smith",
+    "title": "Men in Black",
+    "year": 1997
+   },
+   {
+    "artist": "Aerosmith",
+    "title": "I Don't Want to Miss a Thing",
+    "year": 1998
+   },
+   {
+    "artist": "Goo Goo Dolls",
+    "title": "Iris",
+    "year": 1998
+   },
+   {
+    "artist": "Madonna",
+    "title": "Beautiful Stranger",
+    "year": 1999
+   },
+   {
+    "artist": "Eminem",
+    "title": "Lose Yourself",
+    "year": 2002
+   },
+   {
+    "artist": "Adele",
+    "title": "Skyfall",
+    "year": 2012
+   },
+   {
+    "artist": "Wiz Khalifa",
+    "title": "See You Again",
+    "year": 2015
+   },
+   {
+    "artist": "Lady Gaga",
+    "title": "Shallow",
+    "year": 2018
+   },
+   {
+    "artist": "Lady Gaga",
+    "title": "Hold My Hand",
+    "year": 2022
+   },
+   {
+    "artist": "Billie Eilish",
+    "title": "What Was I Made For?",
+    "year": 2023
+   },
+   {
+    "artist": "Dua Lipa",
+    "title": "Dance The Night",
+    "year": 2023
+   }
+  ]
+ },
+ {
+  "id": "movies-family",
+  "genre": "Movies",
+  "name": "Family",
+  "cards": [
+   {
+    "artist": "Judy Garland",
+    "title": "Over the Rainbow",
+    "year": 1939
+   },
+   {
+    "artist": "Cliff Edwards",
+    "title": "When You Wish Upon a Star",
+    "year": 1940
+   },
+   {
+    "artist": "Julie Andrews",
+    "title": "A Spoonful of Sugar",
+    "year": 1964
+   },
+   {
+    "artist": "Julie Andrews",
+    "title": "Do-Re-Mi",
+    "year": 1965
+   },
+   {
+    "artist": "Phil Harris",
+    "title": "The Bare Necessities",
+    "year": 1967
+   },
+   {
+    "artist": "Louis Prima",
+    "title": "I Wan'na Be Like You",
+    "year": 1967
+   },
+   {
+    "artist": "Gene Wilder",
+    "title": "Pure Imagination",
+    "year": 1971
+   },
+   {
+    "artist": "Kermit",
+    "title": "Rainbow Connection",
+    "year": 1979
+   },
+   {
+    "artist": "Linda Ronstadt",
+    "title": "Somewhere Out There",
+    "year": 1986
+   },
+   {
+    "artist": "Samuel E. Wright",
+    "title": "Under the Sea",
+    "year": 1989
+   },
+   {
+    "artist": "Jodi Benson",
+    "title": "Part of Your World",
+    "year": 1989
+   },
+   {
+    "artist": "Céline Dion",
+    "title": "Beauty and the Beast",
+    "year": 1991
+   },
+   {
+    "artist": "Peabo Bryson",
+    "title": "A Whole New World",
+    "year": 1992
+   },
+   {
+    "artist": "Elton John",
+    "title": "Can You Feel the Love Tonight",
+    "year": 1994
+   },
+   {
+    "artist": "Carmen Twillie",
+    "title": "Circle of Life",
+    "year": 1994
+   },
+   {
+    "artist": "Randy Newman",
+    "title": "You've Got a Friend in Me",
+    "year": 1995
+   },
+   {
+    "artist": "Judy Kuhn",
+    "title": "Colors of the Wind",
+    "year": 1995
+   },
+   {
+    "artist": "Donny Osmond",
+    "title": "I'll Make a Man Out of You",
+    "year": 1998
+   },
+   {
+    "artist": "Lea Salonga",
+    "title": "Reflection",
+    "year": 1998
+   },
+   {
+    "artist": "Phil Collins",
+    "title": "You'll Be in My Heart",
+    "year": 1999
+   },
+   {
+    "artist": "Smash Mouth",
+    "title": "All Star",
+    "year": 1999
+   },
+   {
+    "artist": "Smash Mouth",
+    "title": "I'm a Believer",
+    "year": 2001
+   },
+   {
+    "artist": "Rascal Flatts",
+    "title": "Life Is a Highway",
+    "year": 2006
+   },
+   {
+    "artist": "Mandy Moore",
+    "title": "When Will My Life Begin",
+    "year": 2010
+   },
+   {
+    "artist": "Idina Menzel",
+    "title": "Let It Go",
+    "year": 2013
+   },
+   {
+    "artist": "Kristen Bell",
+    "title": "Do You Want to Build a Snowman?",
+    "year": 2013
+   },
+   {
+    "artist": "Pharrell Williams",
+    "title": "Happy",
+    "year": 2013
+   },
+   {
+    "artist": "Tegan and Sara",
+    "title": "Everything Is AWESOME!!!",
+    "year": 2014
+   },
+   {
+    "artist": "Auli'i Cravalho",
+    "title": "How Far I'll Go",
+    "year": 2016
+   },
+   {
+    "artist": "Dwayne Johnson",
+    "title": "You're Welcome",
+    "year": 2016
+   },
+   {
+    "artist": "Shakira",
+    "title": "Try Everything",
+    "year": 2016
+   },
+   {
+    "artist": "Justin Timberlake",
+    "title": "Can't Stop the Feeling!",
+    "year": 2016
+   },
+   {
+    "artist": "Miguel",
+    "title": "Remember Me",
+    "year": 2017
+   },
+   {
+    "artist": "Keala Settle",
+    "title": "This Is Me",
+    "year": 2017
+   },
+   {
+    "artist": "Idina Menzel",
+    "title": "Into the Unknown",
+    "year": 2019
+   },
+   {
+    "artist": "Jessica Darrow",
+    "title": "Surface Pressure",
+    "year": 2021
+   },
+   {
+    "artist": "Carolina Gaitán",
+    "title": "We Don't Talk About Bruno",
+    "year": 2021
+   },
+   {
+    "artist": "Ariana DeBose",
+    "title": "This Wish",
+    "year": 2023
+   },
+   {
+    "artist": "Auli'i Cravalho",
+    "title": "Beyond",
+    "year": 2024
+   },
+   {
+    "artist": "HUNTR/X",
+    "title": "Golden",
+    "year": 2025
+   }
+  ]
+ },
+ {
   "id": "pop-hits",
   "genre": "Pop",
   "name": "Hits",

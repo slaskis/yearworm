@@ -1,13 +1,20 @@
-import { initial, reached, reduce } from './game.js';
+import { canSteal, initial, MAX_TOKENS, reached, reduce } from './game.js';
 import { findPreview, FRESH_MS } from './deezer.js';
-import { parse } from './voice.js';
+import { deal, DECADES, pickSongs, songKey } from './songs.js';
+import { namesSong, parse } from './voice.js';
 import { TEAMS } from './teams.js';
 import { place, say as line, timeline } from './lines.js';
 import { loadVoice, prepare, silence, speak, unlock as unlockVoice } from './speech.js';
 
-const SAVE = 'yearworm-v3';
+const SAVE = 'yearworm-v4';          // the game in progress
+const PREFS = 'yearworm-setup';      // the choices on the start screen
+const HEARD = 'yearworm-heard';      // song -> start of the game it was last heard in
+const REPO = 'https://github.com/slaskis/yearworm';
+const TARGETS = [3, 4, 5, 6, 7, 8, 9, 10];
 const app = document.getElementById('app');
-const audio = document.getElementById('audio');
+// Two players: while one plays, the other loads the next song.
+const tapes = [document.getElementById('audio'), document.getElementById('audio2')];
+let audio = tapes[0];
 
 let lists = [];               // every playlist: {id, name, cards}
 let deck = [];                // the cards of the chosen playlists
@@ -15,7 +22,9 @@ let state = initial;
 let clip = { status: 'idle' }; // idle | loading | ready | offline
 let misses = 0;                // songs in a row that Deezer couldn't play
 let request = 0;
-let setup = { teams: [0, 1], target: 10, lists: [], car: false, voice: false };
+let setup = { teams: [0, 1], target: 10, targets: {}, lists: [], decades: [], clean: true, car: false, voice: false };
+let heard = {};
+let gameStart = 0;
 
 // ---- state ----
 
@@ -23,55 +32,59 @@ function dispatch(action) {
   const before = state;
   state = reduce(state, action);
   if (state === before) return;
+  remember(before);
   hush();
   save();
   if (state.phase === 'place' && (state.card !== before.card || before.phase !== 'place')) cue();
-  if (state.phase === 'setup' || state.phase === 'over') stop();
+  if (state.phase === 'setup' || state.phase === 'over') { stop(); ahead.clear(); }
   if (state.phase !== before.phase) { announce(); converse(); }
   keepAwake();
   render();
 }
 
-function save() {
+// A song counts as heard once its answer is shown, or once it is skipped.
+function remember(before) {
+  const seen = state.phase === 'reveal' ? [state.card]
+    : before.phase === 'setup' ? state.players.flatMap((p) => p.timeline)
+      : before.phase === 'place' && state.card !== before.card ? [before.card] : [];
+  if (!seen.length) return;
+  for (const c of seen) heard[songKey(deck[c])] = gameStart;
+  store(HEARD, heard);
+}
+
+function store(key, value) {
   try {
-    if (state.phase === 'setup') localStorage.removeItem(SAVE);
-    else localStorage.setItem(SAVE, JSON.stringify({ state, lists: setup.lists, car: setup.car, voice: setup.voice, sig: signature() }));
-  } catch { /* private mode: the game just won't survive a reload */ }
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch { /* private mode: nothing survives a reload */ }
+}
+
+function stored(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+}
+
+function save() {
+  store(PREFS, setup);
+  store(SAVE, state.phase === 'setup' ? null : { state, deck, gameStart });
 }
 
 function restore() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVE));
-    if (!saved) return;
-    combine(saved.lists);
-    // Card numbers only make sense for the deck they were dealt from.
-    if (saved.sig !== signature()) return;
-    state = saved.state;
-    setup.lists = saved.lists;
-    setup.car = !!saved.car;
-    setup.voice = !!saved.voice && canListen;
-  } catch { /* start fresh */ }
-}
-
-// Mixes the chosen playlists into one deck. A song on two of them counts once.
-function combine(ids) {
-  const cards = lists.filter((l) => ids.includes(l.id)).flatMap((l) => l.cards);
-  deck = [...new Map(cards.map((c) => [`${c.artist}|${c.title}`, c])).values()];
-}
-
-const signature = () => deck.map((c) => `${c.artist}|${c.title}|${c.year}`).join('\n');
-
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+  heard = stored(HEARD) ?? {};
+  const prefs = stored(PREFS);
+  if (prefs) {
+    setup = { ...setup, ...prefs, voice: !!prefs.voice && canListen };
+    setup.lists = setup.lists.filter((id) => lists.some((l) => l.id === id));
   }
-  return a;
+  // The deck is saved along with the game, so an update to the playlists can't upset it.
+  const game = stored(SAVE);
+  if (game) ({ state, deck, gameStart } = game);
 }
 
 // ---- audio ----
 // The clip is looked up as soon as a card is drawn, so that play() can run
 // directly inside the tap. iOS refuses audio that starts after a network wait.
+
+const ahead = new Map(); // card -> {found, tape}, looked up before its turn
 
 function stop() {
   request++;
@@ -80,29 +93,62 @@ function stop() {
   clip = { status: 'idle' };
 }
 
+const isFresh = (found) => !found || Date.now() - found.at < FRESH_MS;
+
 async function cue() {
   stop();
   const mine = request;
   clip = { status: 'loading' };
+  const ready = ahead.get(state.card);
+  ahead.delete(state.card);
   let found;
-  try {
-    found = await findPreview(deck[state.card]);
-  } catch {
+  if (ready && isFresh(ready.found)) {
+    found = ready.found;
+  } else {
+    try {
+      found = await findPreview(deck[state.card], setup.clean);
+    } catch {
+      if (mine !== request) return;
+      clip = { status: 'offline' };
+      return render();
+    }
     if (mine !== request) return;
-    clip = { status: 'offline' };
-    return render();
   }
+  await null; // a song found ahead of time must still wait for the turn to be announced
   if (mine !== request) return;
   if (!found) return skipSong();
   misses = 0;
   clip = { status: 'ready', ...found };
-  audio.src = found.url;
+  if (ready?.tape && found === ready.found) audio = ready.tape;
+  else audio.src = found.url;
   render();
+  lookAhead();
   if (!setup.car) return;
   await said; // let the turn be read out before the song starts
   setSession('playback');
   // If the browser refuses (after a reload, say), the Play button still works.
   if (mine === request && state.phase === 'place' && audio.paused) audio.play().catch(() => {});
+}
+
+// Finds the next few songs early and loads the very next one, so that a short
+// dead zone doesn't stop the game.
+async function lookAhead() {
+  const mine = request;
+  const next = state.pile.slice(0, 3);
+  for (const [i, card] of next.entries()) {
+    if (!ahead.has(card) || !isFresh(ahead.get(card).found)) {
+      let found;
+      try { found = await findPreview(deck[card], setup.clean); } catch { return; }
+      if (mine !== request) return;
+      ahead.set(card, { found });
+    }
+    const it = ahead.get(card);
+    if (i === 0 && it.found && !it.tape) {
+      it.tape = tapes.find((t) => t !== audio);
+      it.tape.src = it.found.url;
+      it.tape.load();
+    }
+  }
 }
 
 function skipSong() {
@@ -116,7 +162,7 @@ function togglePlay() {
   if (clip.status === 'offline') { cue(); return render(); }
   if (clip.status !== 'ready') return;
   if (!audio.paused) return audio.pause();
-  if (Date.now() - clip.at > FRESH_MS) { cue(); return render(); } // link expired
+  if (!isFresh(clip) && !audio.currentTime) { cue(); return render(); } // link expired
   setSession('playback');
   audio.play().catch((e) => {
     if (e.name === 'NotAllowedError' || e.name === 'AbortError') return;
@@ -125,20 +171,20 @@ function togglePlay() {
   });
 }
 
-for (const ev of ['play', 'pause', 'ended']) audio.addEventListener(ev, paintPlayer);
-audio.addEventListener('play', () => hush());
-// Pausing, also from the steering wheel, or the end of the clip means "I have an answer".
-audio.addEventListener('pause', () => {
-  if (state.phase === 'place' && clip.status === 'ready') listen();
-});
 // With voice answers the music stops by itself now and then, to listen.
 const LISTEN_AFTER = 15;
 let startedAt = 0;
-audio.addEventListener('play', () => { startedAt = audio.ended ? 0 : audio.currentTime; });
-audio.addEventListener('timeupdate', () => {
-  if (setup.voice && state.phase === 'place' && !audio.paused && audio.currentTime - startedAt >= LISTEN_AFTER) audio.pause();
-  document.querySelector('.record')?.style.setProperty('--p', audio.duration ? audio.currentTime / audio.duration : 0);
-});
+for (const tape of tapes) {
+  const on = (event, fn) => tape.addEventListener(event, () => { if (tape === audio) fn(); });
+  for (const event of ['play', 'pause', 'ended']) on(event, paintPlayer);
+  on('play', () => { startedAt = audio.ended ? 0 : audio.currentTime; hush(); });
+  // Pausing, also from the steering wheel, or the end of the clip means "I have an answer".
+  on('pause', () => { if (state.phase === 'place' && clip.status === 'ready') listen(); });
+  on('timeupdate', () => {
+    if (setup.voice && state.phase === 'place' && !audio.paused && audio.currentTime - startedAt >= LISTEN_AFTER) audio.pause();
+    document.querySelector('.record')?.style.setProperty('--p', audio.duration ? audio.currentTime / audio.duration : 0);
+  });
+}
 
 // Bluetooth car displays show the media title, so make sure it gives nothing away.
 if ('mediaSession' in navigator && 'MediaMetadata' in window) {
@@ -151,13 +197,16 @@ window.addEventListener('online', () => { if (clip.status === 'offline') { cue()
 // Safari only lets a player start by itself once a tap has started it, so every
 // tap that begins something also runs this.
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let unlocked = false;
 function unlock() {
   unlockVoice();
-  if (audio.dataset.unlocked) return;
-  audio.dataset.unlocked = 'yes';
-  if (audio.getAttribute('src')) return audio.load();
-  audio.src = SILENCE;
-  audio.play().catch(() => {});
+  if (unlocked) return;
+  unlocked = true;
+  for (const tape of tapes) {
+    if (tape.getAttribute('src')) { tape.load(); continue; }
+    tape.src = SILENCE;
+    tape.play().catch(() => {});
+  }
 }
 
 // ---- car mode ----
@@ -172,6 +221,7 @@ function say(...lines) {
 }
 
 const teamOf = (player) => TEAMS[player.team];
+const nameOf = (i) => teamOf(state.players[i]).name;
 const yearsOf = (player) => player.timeline.map((c) => deck[c].year);
 
 function announce() {
@@ -189,9 +239,11 @@ function announce() {
   }
   if (setup.car) audio.pause();
   const n = state.fresh.length;
-  say(state.correct ? line.right : line.no, line.song(deck[state.card]), ...(
-    !state.correct ? (n ? [line.lose(n)] : [])
-      : reached(state) ? [line.lockToWin] : [line.risk(n), line.choose]));
+  say(state.correct ? line.right : line.no, line.song(deck[state.card]),
+    ...(state.stolenBy !== null ? [line.stole(nameOf(state.stolenBy))] : []),
+    ...(!state.correct && n ? [line.lose(n)] : []),
+    ...(state.named ? [line.named] : []),
+    ...(!state.correct ? [] : reached(state) ? [line.lockToWin] : [line.risk(n), line.choose]));
 }
 
 // ---- voice answers ----
@@ -251,8 +303,21 @@ function listen() {
   };
   const timer = setTimeout(finish, 12000); // some recognizers never report back
   r.onresult = (e) => {
-    const now = { phase: state.phase, ys: yearsOf(state.players[state.turn]), slot: state.slot };
-    for (const guess of e.results[0]) if ((command = parse(guess.transcript, now))) break;
+    const card = deck[state.card];
+    const now = {
+      phase: state.phase, ys: yearsOf(state.players[state.turn]), slot: state.slot, card, stealing: state.stealing !== null,
+      rivals: state.players.flatMap((p, i) => canSteal(state, i) ? [p.team] : []),
+    };
+    const guesses = [...e.results[0]].map((g) => g.transcript);
+    for (const text of guesses) if ((command = parse(text, now))) break;
+    // Knowing the song earns a token. Nothing is said about it until the answer.
+    if (state.phase === 'place' && state.stealing === null && !state.named && guesses.some((text) => namesSong(text, card))) {
+      ended = true;
+      dispatch({ type: 'name', named: true });
+      deaf = rounds = 0;
+      if (command) obey(command); else ask(line.whereTo);
+      return clearTimeout(timer);
+    }
     finish();
   };
   r.onerror = (e) => {
@@ -294,17 +359,26 @@ function retry() {
     if (state.phase === 'place') return replay();
     if (rounds === 2) return lockIn();
   }
-  ask(state.phase === 'over' ? line.playAgain : state.phase === 'reveal' ? line.choose : state.slot !== null ? line.yesNo : line.whereTo);
+  ask(state.phase === 'over' ? line.playAgain : state.phase === 'reveal' ? line.choose : state.stealing !== null ? line.where(nameOf(state.stealing)) : state.slot !== null ? line.yesNo : line.whereTo);
 }
 
 function obey(command) {
+  if (command.steal !== undefined) {
+    dispatch({ type: 'steal', by: state.players.findIndex((p) => p.team === command.steal) });
+    return ask(line.where(TEAMS[command.steal].name));
+  }
   if (command.slot !== undefined) {
+    const thief = state.stealing;
     dispatch({ type: 'select', slot: command.slot });
+    if (thief !== null) return ask(state.stealing === null ? line.check : line.where(nameOf(thief)));
     return ask(...place(yearsOf(state.players[state.turn]), command.slot));
   }
   switch (command) {
     case 'yes': return dispatch({ type: 'guess' });
-    case 'no': return ask(line.whereThen);
+    case 'no':
+      if (state.stealing !== null) { dispatch({ type: 'steal', by: state.stealing }); return ask(line.yesNo); }
+      return ask(line.whereThen);
+    case 'skip': return state.players[state.turn].tokens ? dispatch({ type: 'skip' }) : ask(line.noTokens);
     case 'replay': return replay();
     case 'restart': return playAgain();
     case 'again': return dispatch({ type: 'again' });
@@ -365,6 +439,8 @@ function h(tag, props = {}, ...kids) {
 }
 
 const cards = (n) => `${n} ${n === 1 ? 'card' : 'cards'}`;
+const tokens = (n) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
+const text = (...parts) => parts.filter(Boolean);
 const names = (list) => new Intl.ListFormat('en').format(list);
 
 function render() {
@@ -406,9 +482,16 @@ function setupView() {
       onchange: (e) => { setup.teams = TEAMS.map((_, x) => x).filter((x) => x === i ? e.target.checked : setup.teams.includes(x)); render(); },
     }),
     h('span', {}, h('i', { 'aria-hidden': 'true' }, t.icon), t.name));
-  combine(setup.lists);
+  deck = chosenSongs();
   const songs = deck.length;
-  const missing = !setup.teams.length ? 'Pick a team' : !setup.lists.length ? 'Pick a playlist' : null;
+  const unheard = deck.filter((c) => !heard[songKey(c)]).length;
+  const enough = 5 + 5 * setup.teams.length;
+  const missing = !setup.teams.length ? 'Pick a team' : !setup.lists.length ? 'Pick a playlist'
+    : songs < enough ? `Only ${songs} songs: pick more` : null;
+  const toggle = (list, x, on) => on ? [...list, x] : list.filter((y) => y !== x);
+  const option = (key, title, text) => h('label', { class: 'switch' },
+    h('input', { type: 'checkbox', checked: setup[key], 'data-key': key, onchange: (e) => { setup[key] = e.target.checked; render(); } }),
+    h('span', {}, h('b', {}, title), ` ${text}`));
   return [h('form', {
     class: 'setup', onsubmit: (e) => { e.preventDefault(); start(); },
   },
@@ -417,9 +500,15 @@ function setupView() {
     h('fieldset', { class: 'choices teams' }, h('legend', {}, 'Who’s playing?'), TEAMS.map(team)),
     h('fieldset', { class: 'choices targets' }, h('legend', {}, 'Cards to win'),
       [5, 7, 10].map((n) => h('label', {},
-        h('input', { type: 'radio', name: 'target', value: n, checked: n === setup.target, onchange: () => { setup.target = n; } }),
-        h('span', {}, String(n))))),
+        h('input', { type: 'radio', name: 'target', value: n, checked: n === setup.target, 'data-key': `target-${n}`, onchange: () => { setup.target = n; setup.targets = {}; render(); } }),
+        h('span', {}, String(n)))),
+      setup.teams.length > 1 && h('p', {}, 'Or give a team a head start:'),
+      setup.teams.length > 1 && h('div', { class: 'handicaps' }, setup.teams.map((t) => h('label', { 'data-team': t },
+        h('i', { 'aria-hidden': 'true' }, TEAMS[t].icon),
+        h('select', { 'aria-label': `Cards the ${TEAMS[t].name} need to win`, 'data-key': `cards-${t}`, onchange: (e) => { setup.targets[t] = Number(e.target.value); } },
+          TARGETS.map((n) => h('option', { value: n, selected: n === targetOf(t) }, String(n)))))))),
     h('div', { class: 'switches' },
+    option('clean', 'Clean songs only', 'Leaves out songs that Deezer marks as explicit.'),
     h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: setup.car, 'data-key': 'car', onchange: (e) => { setup.car = e.target.checked; if (!setup.car) setup.voice = false; render(); } }),
       h('span', {}, h('b', {}, 'Car mode'), ' Reads everything aloud and starts each song. A passenger does the tapping.')),
@@ -430,7 +519,7 @@ function setupView() {
         render();
       } }),
       h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' No tapping at all: say a year when the music stops, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.'))),
-    h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs` : ''}`),
+    h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs${unheard < songs ? `, ${unheard} new to you` : ''}` : ''}`),
       [...new Set(lists.map((l) => l.genre))].map((g) => h('div', { class: 'choices genre', role: 'group', 'aria-label': g },
         h('b', {}, g),
         lists.filter((l) => l.genre === g).map((l) => h('label', {},
@@ -439,23 +528,30 @@ function setupView() {
             onchange: (e) => { setup.lists = lists.map((x) => x.id).filter((id) => id === l.id ? e.target.checked : setup.lists.includes(id)); render(); },
           }),
           h('span', {}, l.name)))))),
+    h('fieldset', { class: 'choices decades' }, h('legend', {}, setup.decades.length ? 'Only these years' : 'All years, or pick some'),
+      DECADES.map((d) => h('label', {},
+        h('input', { type: 'checkbox', 'data-key': `decade-${d}`, checked: setup.decades.includes(d), 'aria-label': `${d}s`, onchange: (e) => { setup.decades = toggle(setup.decades, d, e.target.checked); render(); } }),
+        h('span', {}, `${String(d % 100).padStart(2, '0')}s`)))),
     micError && h('p', { class: 'mic-error', role: 'alert' }, micError),
     h('button', { class: 'primary', disabled: !!missing }, missing ?? 'Start game'))];
 }
 
+const chosenSongs = () => pickSongs(lists, { ids: setup.lists, decades: setup.decades, clean: setup.clean });
+const targetOf = (team) => setup.targets[team] ?? setup.target;
+
 function playAgain() {
-  setup = { ...setup, teams: state.players.map((p) => p.team), target: state.target };
   dispatch({ type: 'reset' });
   start();
 }
 
 function start() {
   unlock();
-  combine(setup.lists);
+  deck = chosenSongs();
   misses = 0;
+  gameStart = Date.now();
   dispatch({
-    type: 'start', target: setup.target, years: deck.map((c) => c.year), order: shuffle(deck.map((_, i) => i)),
-    players: setup.teams,
+    type: 'start', years: deck.map((c) => c.year), order: deal(deck, heard),
+    players: setup.teams.map((team) => ({ team, target: targetOf(team) })),
   });
 }
 
@@ -501,7 +597,7 @@ function board(me, revealed) {
   row.forEach((c, i) => {
     if (!revealed) cells.push(spot(me.timeline, i));
     const now = revealed && c === state.card;
-    const [look, tab] = now && wrong ? ['wrong', 'Wrong spot']
+    const [look, tab] = now && wrong ? ['wrong', state.stolenBy !== null ? 'Stolen' : 'Wrong spot']
       : !state.fresh.includes(c) ? ['locked', 'Locked']
         : wrong ? ['lost', 'Lost'] : [now ? 'fresh right' : 'fresh', 'At risk'];
     cells.push(h('li', { class: `held ${look}` }, h('span', { class: 'tab' }, tab), strip(c)));
@@ -512,28 +608,57 @@ function board(me, revealed) {
 
 function spot(timeline, i) {
   const on = state.slot === i;
+  const thief = state.steals.find((t) => t.slot === i);
   return h('li', { class: 'gap' }, h('button', {
-    class: on ? 'slot on' : 'slot', 'data-key': `slot${i}`, 'aria-pressed': String(on), 'aria-label': slotName(timeline, i),
+    class: on ? 'slot on' : thief ? 'slot thief' : 'slot', 'data-key': `slot${i}`, 'aria-pressed': String(on),
+    'data-team': thief ? state.players[thief.by].team : null,
+    'aria-label': slotName(timeline, i) + (thief ? `, the ${nameOf(thief.by)}’ steal` : ''),
     onclick: () => dispatch({ type: 'select', slot: i }),
-  }, on ? ['?', h('small', {}, 'This song')] : '+'));
+  }, on ? ['?', h('small', {}, 'This song')] : thief ? [teamOf(state.players[thief.by]).icon, h('small', {}, 'Steal')] : '+'));
+}
+
+// The other teams can bet a token that this guess is wrong.
+function stealRow() {
+  const rivals = state.players.flatMap((p, i) => i !== state.turn && (canSteal(state, i) || state.stealing === i || state.steals.some((t) => t.by === i)) ? [i] : []);
+  if (!rivals.length) return null;
+  return h('div', { class: 'steals', role: 'group', 'aria-label': 'Steal' },
+    h('b', {}, 'Steal?'),
+    rivals.map((i) => {
+      const p = state.players[i];
+      return h('button', {
+        'data-team': p.team, 'data-key': `steal${i}`, 'aria-pressed': String(state.stealing === i || state.steals.some((t) => t.by === i)),
+        'aria-label': `${nameOf(i)}, ${tokens(p.tokens)}`, onclick: () => dispatch({ type: 'steal', by: i }),
+      }, teamOf(p).icon, rivals.length < 4 && ` ${nameOf(i)}`);
+    }));
+}
+
+// Links for the answer. "Wrong year?" opens the playlist on GitHub to correct it.
+function moreAbout(c) {
+  const on = lists.filter((l) => l.cards.some((x) => songKey(x) === songKey(c)));
+  const deezer = clip.link && !setup.car && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer');
+  if (!on.length) return h('p', { class: 'fix' }, deezer);
+  const link = (l, text) => h('a', { href: `${REPO}/edit/main/playlists/${l.id}.txt`, target: '_blank', rel: 'noopener' }, text);
+  return h('p', { class: 'fix' }, deezer, on.length === 1 ? link(on[0], 'Wrong year?')
+    : [deezer && ' ', 'Wrong year? Fix it in ', on.flatMap((l, i) => [i ? ' and ' : '', link(l, `${l.genre} ${l.name}`)])]);
 }
 
 // One slim row for any number of teams. The bars show how far each one is from
 // winning; the gold part can still be lost.
 function scoreboard(risk) {
+  const uneven = new Set(state.players.map((p) => p.target)).size > 1;
+  const size = state.players.length > 5 ? 'crowd' : state.players.length > 2 ? 'several' : 'few';
   const tab = (p, i) => {
     const mine = i === state.turn;
     const n = p.timeline.length - (mine ? risk : 0);
-    const part = (count) => `width: ${100 * count / state.target}%`;
+    const part = (count) => `width: ${100 * count / p.target}%`;
     return h('li', { 'data-team': p.team, 'aria-current': mine ? 'true' : null },
       h('i', { class: 'icon', 'aria-hidden': 'true' }, teamOf(p).icon),
       h('span', { class: 'name' }, teamOf(p).name),
-      h('b', {}, String(n), mine && risk > 0 && h('em', {}, `+${risk}`)),
+      h('b', { 'aria-label': `${n} of ${p.target} cards` }, String(n), uneven && size !== 'crowd' && h('small', {}, `/${p.target}`), mine && risk > 0 && h('em', {}, `+${risk}`)),
       h('span', { class: 'bar', 'aria-hidden': 'true' }, h('span', { style: part(n) }), mine && h('span', { class: 'risky', style: part(risk) })));
   };
-  const size = state.players.length > 5 ? 'crowd' : state.players.length > 3 ? 'several' : 'few';
   return h('header', { class: 'score' },
-    h('ol', { class: size, 'aria-label': `Cards per team. ${state.target} to win.` }, state.players.map(tab)),
+    h('ol', { class: size, 'aria-label': 'Cards per team' }, state.players.map(tab)),
     h('button', { class: 'close', 'aria-label': 'End game', title: 'End game', onclick: () => { if (confirm('End this game and start over?')) dispatch({ type: 'reset' }); } }));
 }
 
@@ -550,22 +675,27 @@ function tableView() {
       h('button', { class: 'record', 'data-key': 'play', onclick: togglePlay }, h('span', { class: 'label' })),
       h('div', { class: 'call', 'aria-live': 'polite' }, revealed
         ? [h('h2', {}, state.correct ? `Right on, ${teamOf(me).name}!` : `Not this time, ${teamOf(me).name}.`),
-          h('p', {}, `${c.title} by ${c.artist} came out in ${c.year}.`,
-            !state.correct ? (risk ? ` You lose the ${cards(risk)} you hadn’t locked in.` : ' The card is out of the game.')
-              : again ? ` ${cards(risk)} at risk. Go for another, or lock in?` : ' That’s enough to win.'),
+          h('p', {}, ...text(`${c.title} by ${c.artist} came out in ${c.year}.`,
+            state.stolenBy !== null && ` The ${nameOf(state.stolenBy)} steal the card!`,
+            !state.correct ? (risk ? ` You lose the ${cards(risk)} you hadn’t locked in.` : state.stolenBy === null && ' The card is out of the game.')
+              : again ? ` ${cards(risk)} at risk. Go for another, or lock in?` : ' That’s enough to win.')),
           h('div', { class: 'actions' },
             again && h('button', { class: 'primary', 'data-key': 'go', onclick: () => dispatch({ type: 'again' }) }, 'Another song'),
             h('button', { class: again ? 'primary alt' : 'primary', 'data-key': again ? 'bank' : 'go', onclick: () => dispatch({ type: 'next' }) },
               again ? `Lock in ${cards(risk)}` : state.correct ? 'Lock in and win' : nextName),
-            micButton(),
-            clip.link && !setup.car && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer'))]
-        : [h('h2', { class: 'who' }, h('span', {}, teamOf(me).name), h('small', {}, 'Your turn')),
+            (state.named || me.tokens < MAX_TOKENS) && h('button', { class: 'quiet name', 'data-key': 'name', 'aria-pressed': String(state.named), onclick: () => dispatch({ type: 'name' }) },
+              state.named ? 'Named it: +1 token ✓' : 'We named the song: +1 token'),
+            micButton()),
+          moreAbout(c)]
+        : [h('h2', { class: 'who' }, h('span', {}, teamOf(me).name), h('small', {}, `Your turn · ${tokens(me.tokens)}`)),
           h('p', { class: 'hint' }),
           h('div', { class: 'actions' },
-            h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null, onclick: () => dispatch({ type: 'guess' }) }, 'Check it'),
+            h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null || state.stealing !== null, onclick: () => dispatch({ type: 'guess' }) }, 'Check it'),
             micButton(),
-            // No dodging a hard song while cards are at risk.
-            (!risk || clip.status === 'offline') && h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Swap song'))])),
+            clip.status === 'offline'
+              ? h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Try another song')
+              : me.tokens > 0 && h('button', { class: 'quiet', onclick: () => dispatch({ type: 'skip' }) }, 'Skip: 1 token')),
+          stealRow()])),
     board(me, revealed),
   ];
 }
@@ -583,20 +713,22 @@ function paintPlayer() {
   if (!hint) return;
   hint.textContent = clip.status === 'offline'
     ? 'Can’t get music from Deezer right now. Check the connection, then tap Retry.'
+    : state.stealing !== null
+      ? `${nameOf(state.stealing)}, tap where it really belongs.`
     : state.slot === null
       ? 'Play the song, then tap a + where it belongs.'
       : `${slotName(state.players[state.turn].timeline, state.slot)}? Check it, or tap another spot.`;
 }
 
 function overView() {
-  const ranked = [...state.players].sort((a, b) => b.timeline.length - a.timeline.length);
+  const ranked = [...state.players].sort((a, b) => (a.target - a.timeline.length) - (b.target - b.timeline.length));
   const w = state.winners.map((i) => teamOf(state.players[i]).name);
   return [h('section', { class: 'over' },
     h('h1', {}, w.length > 1 ? `${names(w)} tie!` : `${w[0]} win!`),
-    h('ol', { class: 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, `${teamOf(p).icon} ${teamOf(p).name}`), h('b', {}, String(p.timeline.length))))),
+    h('ol', { class: 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, `${teamOf(p).icon} ${teamOf(p).name}`), h('b', {}, `${p.timeline.length}/${p.target}`)))),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', onclick: playAgain }, 'Play again'),
-      h('button', { class: 'quiet', onclick: () => { setup = { ...setup, teams: state.players.map((p) => p.team), target: state.target }; dispatch({ type: 'reset' }); } }, 'Change teams'))),
+      h('button', { class: 'quiet', onclick: () => dispatch({ type: 'reset' }) }, 'Change teams'))),
   h('ol', { class: 'line board', 'aria-label': 'Winning timeline' }, state.players[state.winners[0]].timeline.map((c) => h('li', {}, strip(c))))];
 }
 

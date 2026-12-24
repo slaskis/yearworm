@@ -1,5 +1,7 @@
 // Turns what someone said into a game command. Pure, so it can be tested
 // without a microphone.
+import { norm } from './deezer.js';
+import { TEAMS } from './teams.js';
 
 // The gap where a year fits. Equal years count as fitting before the card.
 export const slotForYear = (ys, y) => ys.filter((v) => v < y).length;
@@ -14,10 +16,19 @@ function findYears(text) {
   return out;
 }
 
-// `ys` are the years on the timeline, in order. Returns one of
-// {slot}, 'yes', 'no', 'replay', 'again', 'bank' or null.
-export function parse(text, { phase, ys, slot }) {
-  const t = text.toLowerCase().replace(/[’']/g, '');
+const words = (s) => ` ${norm(s)} `;
+
+// Did they say both the artist and the title?
+export const namesSong = (text, card) => words(text).includes(words(card.artist)) && words(text).includes(words(card.title));
+
+// `ys` are the years on the timeline, in order. `rivals` are the teams that can
+// steal, and `stealing` is true while one of them is choosing a spot. Returns
+// {slot}, {steal: team}, 'yes', 'no', 'replay', 'skip', 'again', 'bank',
+// 'restart', 'done' or null.
+export function parse(text, { phase, ys, slot, rivals = [], stealing = false, card }) {
+  let t = text.toLowerCase().replace(/[’']/g, '');
+  // A title like "1999" or "Yes" is not an answer.
+  if (card && namesSong(text, card)) t = words(text).replace(words(card.title), ' ').replace(words(card.artist), ' ');
   const has = (re) => re.test(t);
 
   if (phase === 'over') {
@@ -29,6 +40,14 @@ export function parse(text, { phase, ys, slot }) {
     if (has(/\b(another|again|more|next|continue|keep going|go on|yes|yeah)\b/)) return 'again';
     return null;
   }
+
+  if (slot !== null && !stealing) {
+    // "Roosters!" is enough. "Steal" works too when only one team could mean it.
+    const team = rivals.find((i) => t.includes(TEAMS[i].name.toLowerCase().replace(/e?s$/, '')));
+    if (team !== undefined) return { steal: team };
+    if (has(/\b(steal|steel|still)\b/)) return rivals.length === 1 ? { steal: rivals[0] } : null;
+  }
+  if (has(/\bskip\b/)) return 'skip';
 
   const said = findYears(t);
   if (said.length >= 2 && has(/\b(between|and|to)\b/)) {

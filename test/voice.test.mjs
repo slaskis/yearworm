@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parse } from '../site/js/voice.js';
+import { namesSong, parse } from '../site/js/voice.js';
 
 const ys = [1960, 1975, 1990];
 const place = (text, slot = null, years = ys) => parse(text, { phase: 'place', ys: years, slot });
@@ -28,4 +28,24 @@ test('confirming, replaying and pushing on', () => {
   assert.equal(parse('yes please', { phase: 'over', ys: [], slot: null }), 'restart');
   for (const t of ['another song', 'keep going', 'one more']) assert.equal(reveal(t), 'again', t);
   for (const t of ['lock in', 'login', 'lock them in', 'stop']) assert.equal(reveal(t), 'bank', t);
+});
+
+test('stealing and skipping', () => {
+  const say = (text, o = {}) => parse(text, { phase: 'place', ys, slot: 1, rivals: [1, 4], ...o });
+  assert.deepEqual(say('roosters steal'), { steal: 1 });
+  assert.deepEqual(say('fox'), { steal: 4 });
+  assert.equal(say('steal'), null); // who?
+  assert.deepEqual(say('steel', { rivals: [4] }), { steal: 4 });
+  assert.deepEqual(say('1980', { stealing: true }), { slot: 2 });
+  assert.equal(say('skip this one'), 'skip');
+  assert.equal(say('roosters', { slot: null }), null);
+});
+
+test('naming the song', () => {
+  const card = { artist: 'Prince', title: '1999' };
+  assert.ok(namesSong('1999 by Prince', card));
+  assert.ok(!namesSong('1999', card));
+  assert.ok(namesSong('it’s Jolene by Dolly Parton, 1973', { artist: 'Dolly Parton', title: 'Jolene' }));
+  assert.equal(parse('1999 by Prince', { phase: 'place', ys, slot: null, card }), null);
+  assert.deepEqual(parse('1999 by Prince from 1982', { phase: 'place', ys, slot: null, card }), { slot: 2 });
 });

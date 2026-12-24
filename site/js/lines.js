@@ -28,6 +28,11 @@ export const say = {
   whereThen: 'Okay, where then?',
   lockedFor: "I'll lock those in.",
   playAgain: 'Play again?',
+  where: (team) => `${team}, where does it go?`,
+  check: 'Got it. Say yes to check.',
+  stole: (team) => `${team} steal the card!`,
+  named: 'And you named the song, so you get a token.',
+  noTokens: 'You have no tokens left.',
   tapWhenReady: "Tap the screen when you're ready.",
 };
 
@@ -50,7 +55,7 @@ export function allLines(cards) {
   const counts = COUNT.map((_, n) => n).slice(1);
   return [...new Set([
     ...Object.values(say).filter((v) => typeof v === 'string'),
-    ...TEAMS.flatMap((t) => [say.up(t.name), say.win(t.name)]),
+    ...TEAMS.flatMap((t) => [say.up(t.name), say.win(t.name), say.where(t.name), say.stole(t.name)]),
     ...counts.flatMap((n) => [say.risk(n), say.lose(n)]),
     ...years.flatMap((y) => [say.year(y), say.and(y), say.before(y), say.after(y), say.between(y)]),
     ...cards.map(say.song),
