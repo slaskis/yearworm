@@ -35,6 +35,7 @@ type deezerTrack struct {
 
 func (c *client) deezer(s Card) (int64, error) {
 	title := strings.ReplaceAll(baseTitle(s.Title), `"`, "")
+	var near []string
 	for _, q := range []string{
 		fmt.Sprintf(`artist:"%s" track:"%s"`, s.Artist, title),
 		s.Artist + " " + title,
@@ -55,6 +56,12 @@ func (c *client) deezer(s Card) (int64, error) {
 		if t := pick(s, res.Data); t != nil {
 			return t.ID, nil
 		}
+		for _, t := range res.Data[:min(4, len(res.Data))] {
+			near = append(near, t.Artist.Name+" | "+t.Title)
+		}
+	}
+	if len(near) > 0 {
+		return 0, fmt.Errorf("%w; Deezer has: %s", errNoMatch, strings.Join(near, "; "))
 	}
 	return 0, errNoMatch
 }

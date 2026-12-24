@@ -62,7 +62,7 @@ var (
 	dashSuffix = regexp.MustCompile(`\s[-–—]\s.*$`)
 	unwanted   = regexp.MustCompile(`(?i)\b(live|karaoke|tribute|cover|instrumental|remix|mix|acoustic|demo|re-?recorded|re-?recording|new recording|taylor.?s version|made famous|originally performed|sped up|slowed)\b`)
 	badAlbum   = regexp.MustCompile(`(?i)\b(karaoke|tribute|live (at|in|from)|re-?recorded)\b`)
-	accents    = strings.NewReplacer("é", "e", "è", "e", "á", "a", "à", "a", "ä", "a", "å", "a", "ö", "o", "ó", "o", "ü", "u", "ú", "u", "í", "i", "ñ", "n", "ç", "c")
+	accents    = strings.NewReplacer("é", "e", "è", "e", "á", "a", "à", "a", "ä", "a", "å", "a", "ö", "o", "ó", "o", "ü", "u", "ú", "u", "í", "i", "ÿ", "y", "ñ", "n", "ç", "c")
 )
 
 func baseTitle(s string) string {
