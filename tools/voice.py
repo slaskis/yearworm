@@ -33,15 +33,15 @@ SOUNDS = {
     "Luckenbach": "Looken bock", "JAY-Z": "Jay Zee", "Dr.": "Doctor", "Ms.": "Miz", "D.R.E.": "D R E", "Run-D.M.C.": "Run D M C",
     "C.R.E.A.M.": "Cream", "B.I.G.": "B I G", "The Notorious": "The Notorious", "2Pac": "Two Pock", "O.P.P.": "O P P", "TLC": "T L C",
     "T.R.O.Y.": "Troy", "C.L.": "C L", "N.Y.": "New York", "GZA": "Jizza", "EPMD": "E P M D", "HUMBLE.": "Humble", "INDUSTRY BABY": "Industry Baby",
-    "Wu-Tang": "Woo Tang", "SZA": "Sizza", "RAYE": "Ray", "FISHER": "Fisher", "D.A.N.C.E.": "D A N C E", "B.O.T.A.": "Bota", "Y.M.C.A.": "Y M C A",
+    "Wu-Tang": "Woo Tang", "SZA": "Sizza", "RAYE": "Ray", "FISHER": "Fisher", "D.A.N.C.E.": "D Eigh N C E", "B.O.T.A.": "Bota", "Y.M.C.A.": "Y M C A",
     "M/A/R/R/S": "Marrs", "deadmau5": "dead mouse", "2 U": "to you", "U2": "You Two", "ZZ Top": "Zee Zee Top", "T. Rex": "Tee Rex", "blink-182": "blink one eighty-two",
-    "MGMT": "M G M T", "10cc": "ten C C", "LCD": "L C D", "KC": "K C", "The M.G.'s": "The M G's", "BTO": "B T O", "k.d. lang": "K D Lang", "NSYNC": "In Sync",
-    "Sade": "Shah day", "Boney M.": "Boney Em", "Lipps Inc.": "Lips Inc", "Inc.": "Inc", "Hank Williams Jr.": "Hank Williams Junior", "Tom T.": "Tom T", "C.W.": "C W",
+    "MGMT": "M G M T", "10cc": "ten C C", "LCD": "L C D", "KC": "K C", "The M.G.'s": "The M G's", "BTO": "B T O", "k.d. lang": "K D Lang", "NSYNC": "In Sync", "Boyz II Men": "Boyz To Men", "Soul II Soul": "Soul To Soul",
+    "Sade": "Shah day", "Boney M.": "Boney Em", "Lipps Inc.": "Lips Inc", "Hank Williams Jr.": "Hank Williams Junior", "Tom T.": "Tom T", "C.W.": "C W",
     "José": "Ho zay", "Feliciano": "Feliss ee ahno", "Feliz Navidad": "Feleece Navidahd", "Bublé": "Boo blay", "Céline": "Selleen", "Sinéad": "Shin aid",
     "Monáe": "Mo nay", "Måns Zelmerlöw": "Mawns Selmer luv", "Röyksopp": "Roik sop", "Motörhead": "Motor head", "Robyn": "Robin", "Loreen": "Loreen",
     "Alanis": "Alannis", "Jamie xx": "Jamie Ex Ex", "808 State": "eight oh eight State", "4 Non": "Four Non", "99": "ninety-nine", "'69": "sixty-nine", "93": "ninety-three",
     "1234": "one two three four", "$1000000": "a million dollars", "12/24": "twelve twenty-four", "24K": "twenty-four karat", "50 Cent": "Fifty Cent",
-    "greedy": "Greedy", "Icona": "Eekona", "Alvvays": "Always", "On & On": "On and On", "Itgehane": "It geh hah neh", "Mmm Mmm Mmm Mmm": "Mm, mm, mm, mm",
+    "greedy": "Greedy", "Icona": "Eekona", "Alvvays": "Always", "On & On": "On and On", "Itgehane": "It geh hah neh", "Mmm Mmm Mmm Mmm": "Hmm hmm hmm hmm",
 }
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -61,15 +61,15 @@ def year(m):
 def spoken(line):
     for a, b in SOUNDS.items():
         line = re.sub(r"(?<!\w)" + re.escape(a) + r"(?!\w)", b, line)
-    line = line.replace("&", "and").replace(" + ", " and ").replace("...", "")
+    line = line.replace("&", "and").replace(" + ", " and ").replace("...", "").replace("*", "").replace(" / ", ", ")
     line = re.sub(r"\s*\(", ", ", line).replace(")", ",")
-    line = re.sub(r"[,!?]+,", ",", line).lstrip(", ")
+    line = re.sub(r"[,!?.]+,", ",", line).lstrip(", ")
     return re.sub(r"\b(19|20)\d\d\b", year, line)
 
 
 def swedish(line):
     """'Sommartider, by Gyllene Tider. 1982.' the way a Swede would read it."""
-    line = line.replace(", by ", ", med ").replace("KAJ", "Kaj").replace("TV2", "teve två").replace("800", "åttahundra").replace("(", ", ").replace(")", "")
+    line = line.replace(", by ", ", med ").replace("KAJ", "Kaj").replace("TV2", "teve två").replace("800", "åttahundra").replace("(", ", ").replace(")", "").replace("!.", ".")
     small = "noll ett två tre fyra fem sex sju åtta nio tio elva tolv tretton fjorton femton sexton sjutton arton nitton".split()
     tens = "_ _ tjugo trettio fyrtio femtio sextio sjuttio åttio nittio".split()
 

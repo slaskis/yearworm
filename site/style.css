@@ -49,7 +49,11 @@ fieldset { border: 2px dashed var(--thread); border-radius: .75rem; margin: 0; p
 legend { font-weight: 700; padding: 0 .5rem; }
 .choices { display: flex; flex-wrap: wrap; gap: .75rem; }
 .choices label { flex: 1; position: relative; }
-.lists label { flex: 1 1 11rem; }
+fieldset.genres { display: grid; gap: .45rem 1.5rem; }
+.genre { flex-wrap: nowrap; align-items: center; gap: .4rem; }
+.genre b { flex: 0 0 7rem; }
+.choices.genre span { min-height: 2.6rem; padding: .25rem .4rem; font-weight: 700; }
+.switches { display: grid; gap: .75rem; align-content: center; }
 .teams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
 .teams span { gap: .1rem; padding: .5rem .1rem; background: var(--denim); box-shadow: inset 0 0 0 1.5px var(--denim-light); font-weight: 700; font-size: .95rem; }
 .teams i { font-style: normal; font-size: 2rem; line-height: 1.2; }
@@ -58,20 +62,24 @@ legend { font-weight: 700; padding: 0 .5rem; }
 .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .choices span { display: grid; align-content: center; justify-items: center; text-align: center; min-height: 3.25rem; height: 100%; padding: .4rem .6rem; border-radius: .4rem; background: var(--denim-light); }
 .targets span { font: 400 1.4rem Slab, serif; }
-.lists span { font-weight: 700; }
 .choices small { font-weight: 500; font-size: .95rem; }
 .choices input:checked + span { background: var(--paper); color: var(--ink-dark); }
 .choices input:focus-visible + span { outline: 3px solid #fff; outline-offset: 3px; }
 @media (min-width: 960px) {
-  .setup { width: min(100%, 56rem); grid-template-columns: 1fr 1fr; }
-  .setup > h1, .setup > .lead, .setup > .primary { grid-column: 1 / -1; }
-  .setup > fieldset:first-of-type { grid-row: span 2; }
+  .setup { width: min(100%, 60rem); grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; }
+  .setup > h1, .setup > .lead, .setup > .primary, .setup > .genres, .setup > .mic-error { grid-column: 1 / -1; }
+  .setup > h1 { font-size: 3.5rem; }
+  .setup > .lead { max-width: none; font-size: 1.1rem; }
+  .setup > .teams { grid-row: span 2; }
+  .teams i { font-size: 1.7rem; }
   .targets { align-self: start; }
+  .switch { font-size: 1rem; line-height: 1.3; }
+  fieldset.genres { grid-template-columns: repeat(3, 1fr); }
+  .genre b { flex-basis: 5.4rem; line-height: 1.1; }
 }
 
 .switch { display: flex; gap: .9rem; align-items: flex-start; cursor: pointer; padding: .25rem 0; }
 .switch input { flex: none; width: 1.75rem; height: 1.75rem; margin: .1rem 0 0; accent-color: var(--thread); }
-@media (min-width: 960px) { .switch { grid-column: 1 / -1; } }
 
 .mic.on { background: var(--thread); color: var(--ink-dark); text-decoration: none; font-weight: 700; }
 .mic-error { font-weight: 700; }
@@ -195,6 +203,7 @@ legend { font-weight: 700; padding: 0 .5rem; }
   .score .crowd li[aria-current] { flex-grow: 1.4; }
   .score em { margin-left: .15rem; padding: 0 .15rem; }
   .setup { gap: 1.1rem; grid-template-columns: minmax(0, 1fr); }
+  .setup > .primary { position: sticky; bottom: .75rem; z-index: 3; box-shadow: 0 0 0 .75rem var(--denim); }
   .lead { font-size: 1.1rem; }
   fieldset { padding: .5rem .6rem .7rem; }
   .teams { gap: .35rem; }
@@ -202,7 +211,7 @@ legend { font-weight: 700; padding: 0 .5rem; }
   .teams i { font-size: 1.8rem; }
   .choices { gap: .5rem; }
   .teams.choices { gap: .35rem; }
-  .lists label { flex-basis: 8rem; }
+  .genre b { flex-basis: 6.2rem; font-size: 1rem; }
   .record { width: 7rem; }
   .label { font-size: .85rem; }
   .call { gap: .5rem; }

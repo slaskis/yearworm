@@ -3,7 +3,7 @@ import { findPreview, FRESH_MS } from './deezer.js';
 import { parse } from './voice.js';
 import { TEAMS } from './teams.js';
 import { place, say as line, timeline } from './lines.js';
-import { loadVoice, prepare, silence, speak, unlock } from './speech.js';
+import { loadVoice, prepare, silence, speak, unlock as unlockVoice } from './speech.js';
 
 const SAVE = 'yearworm-v3';
 const app = document.getElementById('app');
@@ -131,7 +131,12 @@ audio.addEventListener('play', () => hush());
 audio.addEventListener('pause', () => {
   if (state.phase === 'place' && clip.status === 'ready') listen();
 });
+// With voice answers the music stops by itself now and then, to listen.
+const LISTEN_AFTER = 15;
+let startedAt = 0;
+audio.addEventListener('play', () => { startedAt = audio.ended ? 0 : audio.currentTime; });
 audio.addEventListener('timeupdate', () => {
+  if (setup.voice && state.phase === 'place' && !audio.paused && audio.currentTime - startedAt >= LISTEN_AFTER) audio.pause();
   document.querySelector('.record')?.style.setProperty('--p', audio.duration ? audio.currentTime / audio.duration : 0);
 });
 
@@ -142,6 +147,18 @@ if ('mediaSession' in navigator && 'MediaMetadata' in window) {
 
 // Back from a dead zone.
 window.addEventListener('online', () => { if (clip.status === 'offline') { cue(); render(); } });
+
+// Safari only lets a player start by itself once a tap has started it, so every
+// tap that begins something also runs this.
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+function unlock() {
+  unlockVoice();
+  if (audio.dataset.unlocked) return;
+  audio.dataset.unlocked = 'yes';
+  if (audio.getAttribute('src')) return audio.load();
+  audio.src = SILENCE;
+  audio.play().catch(() => {});
+}
 
 // ---- car mode ----
 // Reads out what happens, so the driver can play by ear while a passenger taps.
@@ -186,6 +203,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const canListen = !!Recognition;
 let ear = null;     // the running recognizer
 let deaf = 0;       // tries in a row without a usable answer
+let rounds = 0;     // times it gave up and tried something else
 let micError = '';
 let explained = false;
 
@@ -229,12 +247,11 @@ function listen() {
     if (ended || ear !== r) return;
     ended = true;
     hush();
-    if (command) { deaf = 0; obey(command); } else retry();
+    if (command) { deaf = rounds = 0; obey(command); } else retry();
   };
   const timer = setTimeout(finish, 12000); // some recognizers never report back
   r.onresult = (e) => {
-    const me = state.players[state.turn];
-    const now = { phase: state.phase, ys: me.timeline.map((c) => deck[c].year), slot: state.slot };
+    const now = { phase: state.phase, ys: yearsOf(state.players[state.turn]), slot: state.slot };
     for (const guess of e.results[0]) if ((command = parse(guess.transcript, now))) break;
     finish();
   };
@@ -249,6 +266,18 @@ function listen() {
   paintMic();
 }
 
+// Plays on, or from the top once the clip is over.
+function replay() {
+  if (audio.paused) togglePlay();
+}
+
+async function lockIn() {
+  const at = state;
+  say(line.lockedFor);
+  await said;
+  if (state === at) dispatch({ type: 'next' });
+}
+
 async function ask(...lines) {
   const { card, phase } = state;
   say(...lines);
@@ -257,8 +286,15 @@ async function ask(...lines) {
 }
 
 function retry() {
-  if (++deaf >= 3) { deaf = 0; return say(line.tapWhenReady); }
-  ask(state.phase === 'reveal' ? line.choose : state.slot !== null ? line.yesNo : line.whereTo);
+  if (++deaf >= 3) {
+    deaf = 0;
+    // Nobody seems to be there: stop, rather than talk to an empty car.
+    if (state.phase === 'over') return;
+    if (++rounds >= 4) { rounds = 0; return say(line.tapWhenReady); }
+    if (state.phase === 'place') return replay();
+    if (rounds === 2) return lockIn();
+  }
+  ask(state.phase === 'over' ? line.playAgain : state.phase === 'reveal' ? line.choose : state.slot !== null ? line.yesNo : line.whereTo);
 }
 
 function obey(command) {
@@ -269,7 +305,8 @@ function obey(command) {
   switch (command) {
     case 'yes': return dispatch({ type: 'guess' });
     case 'no': return ask(line.whereThen);
-    case 'replay': return togglePlay();
+    case 'replay': return replay();
+    case 'restart': return playAgain();
     case 'again': return dispatch({ type: 'again' });
     case 'bank': return dispatch({ type: 'next' });
   }
@@ -277,10 +314,11 @@ function obey(command) {
 
 // After an answer is read out: ask what's next, or move on if there's no choice.
 async function converse() {
-  if (!setup.voice || state.phase !== 'reveal') return;
+  if (!setup.voice || (state.phase !== 'reveal' && state.phase !== 'over')) return;
   const at = state;
   await said;
   if (state !== at) return;
+  if (state.phase === 'over') return ask(line.playAgain);
   if (state.correct && !reached(state)) listen();
   else dispatch({ type: 'next' });
 }
@@ -368,36 +406,47 @@ function setupView() {
       onchange: (e) => { setup.teams = TEAMS.map((_, x) => x).filter((x) => x === i ? e.target.checked : setup.teams.includes(x)); render(); },
     }),
     h('span', {}, h('i', { 'aria-hidden': 'true' }, t.icon), t.name));
+  combine(setup.lists);
+  const songs = deck.length;
   const missing = !setup.teams.length ? 'Pick a team' : !setup.lists.length ? 'Pick a playlist' : null;
   return [h('form', {
     class: 'setup', onsubmit: (e) => { e.preventDefault(); start(); },
   },
     h('h1', {}, 'Yearworm'),
-    h('p', { class: 'lead' }, 'Hear a song. Decide where it belongs on your timeline. Keep going for more cards, or lock them in before a wrong guess loses them.'),
+    h('p', { class: 'lead' }, 'Hear a song and place it on your timeline. Keep going for more cards, or lock them in before a wrong guess loses them.'),
     h('fieldset', { class: 'choices teams' }, h('legend', {}, 'Who’s playing?'), TEAMS.map(team)),
-    h('fieldset', { class: 'choices lists' }, h('legend', {}, 'Playlists'),
-      lists.map((l) => h('label', {},
-        h('input', {
-          type: 'checkbox', 'data-key': `list-${l.id}`, checked: setup.lists.includes(l.id),
-          onchange: (e) => { setup.lists = lists.map((x) => x.id).filter((id) => id === l.id ? e.target.checked : setup.lists.includes(id)); render(); },
-        }),
-        h('span', {}, l.name, h('small', {}, `${l.cards.length} songs`))))),
     h('fieldset', { class: 'choices targets' }, h('legend', {}, 'Cards to win'),
       [5, 7, 10].map((n) => h('label', {},
         h('input', { type: 'radio', name: 'target', value: n, checked: n === setup.target, onchange: () => { setup.target = n; } }),
         h('span', {}, String(n))))),
+    h('div', { class: 'switches' },
     h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: setup.car, 'data-key': 'car', onchange: (e) => { setup.car = e.target.checked; if (!setup.car) setup.voice = false; render(); } }),
-      h('span', {}, h('b', {}, 'Car mode'), ' Reads turns and answers aloud and starts each song. A passenger does the tapping. The driver just listens.')),
+      h('span', {}, h('b', {}, 'Car mode'), ' Reads everything aloud and starts each song. A passenger does the tapping.')),
     canListen && h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: setup.voice, 'data-key': 'voice', onchange: (e) => {
         setup.voice = e.target.checked;
         if (setup.voice) { setup.car = true; tryMic(); }
         render();
       } }),
-      h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' Say a year after each song, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.')),
+      h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' No tapping at all: say a year when the music stops, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.'))),
+    h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs` : ''}`),
+      [...new Set(lists.map((l) => l.genre))].map((g) => h('div', { class: 'choices genre', role: 'group', 'aria-label': g },
+        h('b', {}, g),
+        lists.filter((l) => l.genre === g).map((l) => h('label', {},
+          h('input', {
+            type: 'checkbox', 'data-key': `list-${l.id}`, checked: setup.lists.includes(l.id), 'aria-label': `${g}, ${l.name}`,
+            onchange: (e) => { setup.lists = lists.map((x) => x.id).filter((id) => id === l.id ? e.target.checked : setup.lists.includes(id)); render(); },
+          }),
+          h('span', {}, l.name)))))),
     micError && h('p', { class: 'mic-error', role: 'alert' }, micError),
     h('button', { class: 'primary', disabled: !!missing }, missing ?? 'Start game'))];
+}
+
+function playAgain() {
+  setup = { ...setup, teams: state.players.map((p) => p.team), target: state.target };
+  dispatch({ type: 'reset' });
+  start();
 }
 
 function start() {
@@ -546,13 +595,13 @@ function overView() {
     h('h1', {}, w.length > 1 ? `${names(w)} tie!` : `${w[0]} win!`),
     h('ol', { class: 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, `${teamOf(p).icon} ${teamOf(p).name}`), h('b', {}, String(p.timeline.length))))),
     h('div', { class: 'actions' },
-      h('button', { class: 'primary', onclick: () => { setup = { ...setup, teams: state.players.map((p) => p.team), target: state.target }; dispatch({ type: 'reset' }); start(); } }, 'Play again'),
+      h('button', { class: 'primary', onclick: playAgain }, 'Play again'),
       h('button', { class: 'quiet', onclick: () => { setup = { ...setup, teams: state.players.map((p) => p.team), target: state.target }; dispatch({ type: 'reset' }); } }, 'Change teams'))),
   h('ol', { class: 'line board', 'aria-label': 'Winning timeline' }, state.players[state.winners[0]].timeline.map((c) => h('li', {}, strip(c))))];
 }
 
 // After a reload there has been no tap yet, and iPads mute the page after a call.
-document.addEventListener('click', () => { if (setup.car) unlock(); }, true);
+document.addEventListener('click', () => { if (state.phase !== 'setup') unlock(); }, true);
 
 // ---- go ----
 
@@ -561,7 +610,7 @@ try {
   if (!res.ok) throw new Error(res.statusText);
   lists = await res.json();
   loadVoice();
-  setup.lists = [lists[0].id];
+  setup.lists = [(lists.find((l) => l.id === 'country-hits') ?? lists[0]).id];
   restore();
   if (state.phase === 'place') cue();
   keepAwake();
