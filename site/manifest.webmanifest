@@ -1,0 +1,9 @@
+{
+  "name": "Yearworm",
+  "short_name": "Yearworm",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1d2f4f",
+  "theme_color": "#1d2f4f",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

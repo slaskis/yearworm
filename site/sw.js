@@ -1,0 +1,22 @@
+// Lets the game open and reload without a signal. Network first, so a deploy
+// shows up right away. Music is on other domains and is never cached here.
+const CACHE = 'yearworm';
+const FILES = ['./', 'style.css', 'decks.json', 'manifest.webmanifest', 'icon.png', 'js/main.js', 'js/game.js', 'js/deezer.js',
+  'fonts/alfa-slab-one-latin-400-normal.woff2', 'fonts/zilla-slab-latin-500-normal.woff2', 'fonts/zilla-slab-latin-700-normal.woff2'];
+
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      // A weak signal can hang for ages: give up after 4 seconds.
+      const res = await fetch(e.request, { signal: AbortSignal.timeout(4000) });
+      if (res.ok) e.waitUntil(cache.put(e.request, res.clone()));
+      return res;
+    } catch {
+      return (await cache.match(e.request)) || Response.error();
+    }
+  })());
+});

@@ -1,0 +1,121 @@
+name: Country
+
+# One song per line:  year | artist | title
+#
+# The year you write here always wins. Use the year the song was FIRST released
+# by this artist (single or album, whichever came first).
+# Leave the year empty to let the build look it up on MusicBrainz:
+#   | Merle Haggard | Mama Tried
+
+1949 | Hank Williams | Lovesick Blues
+1950 | Hank Snow | I'm Movin' On
+1951 | Hank Williams | Hey, Good Lookin'
+1952 | Hank Williams | Jambalaya (On the Bayou)
+1952 | Kitty Wells | It Wasn't God Who Made Honky Tonk Angels
+1953 | Hank Williams | Your Cheatin' Heart
+1955 | Tennessee Ernie Ford | Sixteen Tons
+1955 | Johnny Cash | Folsom Prison Blues
+1956 | Johnny Cash | I Walk the Line
+1956 | Ray Price | Crazy Arms
+1957 | Patsy Cline | Walkin' After Midnight
+1959 | Marty Robbins | El Paso
+1959 | Johnny Horton | The Battle of New Orleans
+1959 | Jim Reeves | He'll Have to Go
+1961 | Patsy Cline | Crazy
+1961 | Patsy Cline | I Fall to Pieces
+1961 | Jimmy Dean | Big Bad John
+1963 | Johnny Cash | Ring of Fire
+1963 | Buck Owens | Act Naturally
+1964 | Roger Miller | Dang Me
+1966 | Loretta Lynn | You Ain't Woman Enough
+1967 | Glen Campbell | Gentle on My Mind
+1967 | Glen Campbell | By the Time I Get to Phoenix
+1968 | Glen Campbell | Wichita Lineman
+1968 | Tammy Wynette | Stand By Your Man
+1968 | Jeannie C. Riley | Harper Valley P.T.A.
+1968 | Merle Haggard | Mama Tried
+1969 | Johnny Cash | A Boy Named Sue
+1970 | Loretta Lynn | Coal Miner's Daughter
+1970 | Lynn Anderson | Rose Garden
+1971 | Charley Pride | Kiss an Angel Good Mornin'
+1971 | John Denver | Take Me Home, Country Roads
+1972 | Donna Fargo | The Happiest Girl in the Whole U.S.A.
+1973 | Dolly Parton | Jolene
+1973 | Charlie Rich | Behind Closed Doors
+1974 | Dolly Parton | I Will Always Love You
+1975 | Glen Campbell | Rhinestone Cowboy
+1975 | Willie Nelson | Blue Eyes Crying in the Rain
+1977 | Waylon Jennings | Luckenbach, Texas (Back to the Basics of Love)
+1977 | Dolly Parton | Here You Come Again
+1977 | Crystal Gayle | Don't It Make My Brown Eyes Blue
+1978 | Kenny Rogers | The Gambler
+1979 | The Charlie Daniels Band | The Devil Went Down to Georgia
+1980 | Dolly Parton | 9 to 5
+1980 | Willie Nelson | On the Road Again
+1980 | George Jones | He Stopped Loving Her Today
+1980 | Johnny Lee | Lookin' for Love
+1980 | Eddie Rabbitt | I Love a Rainy Night
+1982 | Willie Nelson | Always on My Mind
+1982 | Alabama | Mountain Music
+1982 | George Strait | Amarillo by Morning
+1983 | Kenny Rogers | Islands in the Stream
+1985 | The Highwaymen | Highwayman
+1986 | Dwight Yoakam | Guitars, Cadillacs
+1987 | Randy Travis | Forever and Ever, Amen
+1987 | George Strait | All My Ex's Live in Texas
+1988 | Steve Earle | Copperhead Road
+1989 | Clint Black | Killin' Time
+1990 | Alan Jackson | Here in the Real World
+1991 | Brooks & Dunn | Brand New Man
+1992 | Billy Ray Cyrus | Achy Breaky Heart
+1992 | Alan Jackson | Chattahoochee
+1993 | Dwight Yoakam | Fast as You
+1993 | Toby Keith | Should've Been a Cowboy
+1994 | Rednex | Cotton Eye Joe
+1995 | Shania Twain | Any Man of Mine
+1996 | LeAnn Rimes | Blue
+1996 | Deana Carter | Strawberry Wine
+1997 | Shania Twain | You're Still the One
+1997 | Shania Twain | Man! I Feel Like a Woman!
+1998 | The Chicks | Wide Open Spaces
+1998 | Faith Hill | This Kiss
+1999 | Lonestar | Amazed
+1999 | The Chicks | Goodbye Earl
+2000 | Lee Ann Womack | I Hope You Dance
+2002 | Johnny Cash | Hurt
+2002 | Corb Lund | Five Dollar Bill
+2003 | Alan Jackson | It's Five O'Clock Somewhere
+2004 | Gretchen Wilson | Redneck Woman
+2004 | Big & Rich | Save a Horse (Ride a Cowboy)
+2004 | Tim McGraw | Live Like You Were Dying
+2005 | Carrie Underwood | Before He Cheats
+2006 | The Chicks | Not Ready to Make Nice
+2006 | Taylor Swift | Tim McGraw
+2008 | Taylor Swift | Love Story
+2008 | Zac Brown Band | Toes
+2009 | Lady A | Need You Now
+2009 | Miranda Lambert | The House That Built Me
+2010 | The Band Perry | If I Die Young
+2011 | Eric Church | Springsteen
+2012 | Florida Georgia Line | Cruise
+2013 | Darius Rucker | Wagon Wheel
+2013 | Kacey Musgraves | Follow Your Arrow
+2014 | Little Big Town | Girl Crush
+2015 | Chris Stapleton | Tennessee Whiskey
+2015 | Thomas Rhett | Die a Happy Man
+2016 | Maren Morris | My Church
+2017 | Midland | Drinkin' Problem
+2017 | Tyler Childers | Feathered Indians
+2018 | Dan + Shay | Tequila
+2018 | Kacey Musgraves | Space Cowboy
+2019 | Lil Nas X | Old Town Road
+2019 | Blake Shelton | God's Country
+2020 | Chris Stapleton | Starting Over
+2021 | Walker Hayes | Fancy Like
+2021 | Cody Johnson | 'Til You Can't
+2022 | Zach Bryan | Something in the Orange
+2023 | Luke Combs | Fast Car
+2023 | Dasha | Austin
+2024 | Shaboozey | A Bar Song (Tipsy)
+2024 | Beyoncé | TEXAS HOLD 'EM
+2024 | Post Malone | I Had Some Help
