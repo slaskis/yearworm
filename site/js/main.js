@@ -453,7 +453,7 @@ function paintMic() {
 }
 
 const micButton = () => setup.voice && [
-  h('button', { class: 'quiet mic', 'data-key': 'mic', onclick: () => {
+  h('button', { class: 'chip mic', 'data-key': 'mic', onclick: () => {
     if (ear) return hush();
     silence();
     if (audio.paused) listen(); else audio.pause(); // pausing starts listening
@@ -481,13 +481,13 @@ function h(tag, props = {}, ...kids) {
     else if (v === true) el.setAttribute(k, '');
     else if (v !== false && v != null) el.setAttribute(k, v);
   }
-  el.append(...kids.flat().filter((k) => k != null && k !== false));
+  el.append(...kids.flat(Infinity).filter((k) => k != null && k !== false && k !== ''));
   return el;
 }
 
 const cards = (n) => `${n} ${n === 1 ? 'card' : 'cards'}`;
 const tokens = (n) => `${n} ${n === 1 ? 'token' : 'tokens'}`;
-const text = (...parts) => parts.filter(Boolean);
+const coin = () => h('i', { class: 'coin', 'aria-hidden': 'true' });
 const names = (list) => new Intl.ListFormat('en').format(list);
 
 function render() {
@@ -536,49 +536,45 @@ function setupView() {
   const missing = !setup.teams.length ? 'Pick a team' : !setup.lists.length ? 'Pick a playlist'
     : songs < enough ? `Only ${songs} songs: pick more` : null;
   const toggle = (list, x, on) => on ? [...list, x] : list.filter((y) => y !== x);
-  const option = (key, title, text) => h('label', { class: 'switch' },
-    h('input', { type: 'checkbox', checked: setup[key], 'data-key': key, onchange: (e) => { setup[key] = e.target.checked; render(); } }),
-    h('span', {}, h('b', {}, title), ` ${text}`));
+  const option = (key, title, about, after = render) => h('label', { class: 'switch' },
+    h('input', { type: 'checkbox', role: 'switch', checked: setup[key], 'data-key': key, onchange: (e) => { setup[key] = e.target.checked; after(); } }),
+    h('span', {}, h('b', {}, title), ...about));
   return [h('form', {
     class: 'setup', onsubmit: (e) => { e.preventDefault(); start(); },
   },
-    h('h1', {}, 'Yearworm'),
+    // The o is a record.
+    h('h1', { 'aria-label': 'Yearworm' }, h('span', { 'aria-hidden': 'true' }, 'Yearw', h('i', { class: 'disc' }), 'rm')),
     h('p', { class: 'lead' }, 'Hear a song and place it on your timeline. Keep going for more cards, or lock them in before a wrong guess loses them.'),
-    h('fieldset', { class: 'choices teams' }, h('legend', {}, 'Who’s playing?'), TEAMS.map(team)),
-    h('fieldset', { class: 'choices targets' }, h('legend', {}, 'Cards to win'),
-      [5, 7, 10].map((n) => h('label', {},
-        h('input', { type: 'radio', name: 'target', value: n, checked: n === setup.target, 'data-key': `target-${n}`, onchange: () => { setup.target = n; setup.targets = {}; render(); } }),
-        h('span', {}, String(n)))),
-      setup.teams.length > 1 && h('p', {}, 'Or give a team a head start:'),
-      setup.teams.length > 1 && h('div', { class: 'handicaps' }, setup.teams.map((t) => h('label', { 'data-team': t },
-        h('i', { 'aria-hidden': 'true' }, TEAMS[t].icon),
-        h('select', { 'aria-label': `Cards the ${TEAMS[t].name} need to win`, 'data-key': `cards-${t}`, onchange: (e) => { setup.targets[t] = Number(e.target.value); } },
-          TARGETS.map((n) => h('option', { value: n, selected: n === targetOf(t) }, String(n)))))))),
-    h('div', { class: 'switches' },
-    option('clean', 'Clean songs only', 'Leaves out songs that Deezer marks as explicit.'),
-    h('label', { class: 'switch' },
-      h('input', { type: 'checkbox', checked: setup.car, 'data-key': 'car', onchange: (e) => { setup.car = e.target.checked; if (!setup.car) { setup.voice = false; endTest(); } render(); } }),
-      h('span', {}, h('b', {}, 'Car mode'), ' Reads everything aloud and starts each song. A passenger does the tapping.')),
-    canListen && h('label', { class: 'switch' },
-      h('input', { type: 'checkbox', checked: setup.voice, 'data-key': 'voice', onchange: (e) => {
-        setup.voice = e.target.checked;
-        if (setup.voice) { setup.car = true; tryMic(); } else endTest();
-        render();
-      } }),
-      h('span', {}, h('b', {}, 'Voice answers (experimental)'), ' No tapping at all: the music stops every ten seconds to listen. Say a year, then yes, another or lock in. Your browser may send the sound to its maker to recognize it.', micNote && h('em', { role: 'status' }, micNote)))),
-    h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs${unheard < songs ? `, ${unheard} new to you` : ''}` : ''}`),
-      [...new Set(lists.map((l) => l.genre))].map((g) => h('div', { class: 'choices genre', role: 'group', 'aria-label': g },
-        h('b', {}, g),
-        lists.filter((l) => l.genre === g).map((l) => h('label', {},
-          h('input', {
-            type: 'checkbox', 'data-key': `list-${l.id}`, checked: setup.lists.includes(l.id), 'aria-label': `${g}, ${l.name}`,
-            onchange: (e) => { setup.lists = lists.map((x) => x.id).filter((id) => id === l.id ? e.target.checked : setup.lists.includes(id)); render(); },
-          }),
-          h('span', {}, l.name)))))),
-    h('fieldset', { class: 'choices decades' }, h('legend', {}, setup.decades.length ? 'Only these years' : 'All years, or pick some'),
-      DECADES.map((d) => h('label', {},
-        h('input', { type: 'checkbox', 'data-key': `decade-${d}`, checked: setup.decades.includes(d), 'aria-label': `${d}s`, onchange: (e) => { setup.decades = toggle(setup.decades, d, e.target.checked); render(); } }),
-        h('span', {}, `${String(d % 100).padStart(2, '0')}s`)))),
+    h('div', { class: 'column' },
+      h('fieldset', { class: 'choices teams' }, h('legend', {}, 'Who’s playing?'), TEAMS.map(team)),
+      h('fieldset', { class: 'choices targets' }, h('legend', {}, 'Cards to win'),
+        [5, 7, 10].map((n) => h('label', {},
+          h('input', { type: 'radio', name: 'target', value: n, checked: n === setup.target, 'data-key': `target-${n}`, onchange: () => { setup.target = n; setup.targets = {}; render(); } }),
+          h('span', {}, String(n)))),
+        setup.teams.length > 1 && h('p', {}, 'Or give a team a head start'),
+        setup.teams.length > 1 && h('div', { class: 'handicaps' }, setup.teams.map((t) => h('label', { 'data-team': t },
+          h('i', { 'aria-hidden': 'true' }, TEAMS[t].icon),
+          h('select', { 'aria-label': `Cards the ${TEAMS[t].name} need to win`, 'data-key': `cards-${t}`, onchange: (e) => { setup.targets[t] = Number(e.target.value); } },
+            TARGETS.map((n) => h('option', { value: n, selected: n === targetOf(t) }, String(n)))))))),
+      h('fieldset', { class: 'switches' }, h('legend', {}, 'Settings'),
+        option('clean', 'Clean songs only', ['Leaves out songs that Deezer marks as explicit.']),
+        option('car', 'Car mode', ['Reads everything aloud and starts each song.'], () => { if (!setup.car) { setup.voice = false; endTest(); } render(); }),
+        canListen && option('voice', 'Voice answers', ['Experimental. The music stops every ten seconds to hear you. Your browser may send the sound to its maker.', micNote && h('em', { role: 'status' }, micNote)],
+          () => { if (setup.voice) { setup.car = true; tryMic(); } else endTest(); render(); }))),
+    h('div', { class: 'column' },
+      h('fieldset', { class: 'genres' }, h('legend', {}, `Playlists${songs ? `: ${songs} songs${unheard < songs ? `, ${unheard} new to you` : ''}` : ''}`),
+        [...new Set(lists.map((l) => l.genre))].map((g) => h('div', { class: 'choices genre', role: 'group', 'aria-label': g },
+          h('b', {}, g),
+          lists.filter((l) => l.genre === g).map((l) => h('label', {},
+            h('input', {
+              type: 'checkbox', 'data-key': `list-${l.id}`, checked: setup.lists.includes(l.id), 'aria-label': `${g}, ${l.name}`,
+              onchange: (e) => { setup.lists = lists.map((x) => x.id).filter((id) => id === l.id ? e.target.checked : setup.lists.includes(id)); render(); },
+            }),
+            h('span', {}, l.name)))))),
+      h('fieldset', { class: 'choices decades' }, h('legend', {}, setup.decades.length ? 'Only these years' : 'All years, or pick some'),
+        DECADES.map((d) => h('label', {},
+          h('input', { type: 'checkbox', 'data-key': `decade-${d}`, checked: setup.decades.includes(d), 'aria-label': `${d}s`, onchange: (e) => { setup.decades = toggle(setup.decades, d, e.target.checked); render(); } }),
+          h('span', {}, `${String(d % 100).padStart(2, '0')}s`))))),
     micError && h('p', { class: 'mic-error', role: 'alert' }, micError),
     h('button', { class: 'primary', disabled: !!missing }, missing ?? 'Start game'))];
 }
@@ -669,7 +665,7 @@ function spot(timeline, i) {
 function stealRow() {
   const rivals = state.players.flatMap((p, i) => i !== state.turn && (canSteal(state, i) || state.stealing === i || state.steals.some((t) => t.by === i)) ? [i] : []);
   if (!rivals.length) return null;
-  return h('div', { class: 'steals', role: 'group', 'aria-label': 'Steal' },
+  return h('div', { class: rivals.length > 5 ? 'steals crowd' : 'steals', role: 'group', 'aria-label': 'Steal' },
     h('b', {}, 'Steal?'),
     rivals.map((i) => {
       const p = state.players[i];
@@ -683,7 +679,7 @@ function stealRow() {
 // Links for the answer. "Wrong year?" opens the playlist on GitHub to correct it.
 function moreAbout(c) {
   const on = lists.filter((l) => l.cards.some((x) => songKey(x) === songKey(c)));
-  const deezer = clip.link && !setup.car && h('a', { href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer');
+  const deezer = clip.link && !setup.car && h('a', { class: 'deezer', href: clip.link, target: '_blank', rel: 'noopener' }, 'Listen on Deezer');
   if (!on.length) return h('p', { class: 'fix' }, deezer);
   const link = (l, text) => h('a', { href: `${REPO}/edit/main/playlists/${l.id}.txt`, target: '_blank', rel: 'noopener' }, text);
   return h('p', { class: 'fix' }, deezer, on.length === 1 ? link(on[0], 'Wrong year?')
@@ -719,30 +715,31 @@ function tableView() {
   const c = deck[state.card];
   return [
     scoreboard(risk),
-    h('section', { class: 'stage' },
+    h('section', { class: revealed ? 'stage revealed' : 'stage' },
       h('button', { class: 'record', 'data-key': 'play', onclick: togglePlay }, h('span', { class: 'label' })),
       h('div', { class: 'call', 'aria-live': 'polite' }, revealed
-        ? [h('h2', {}, state.correct ? `Right on, ${teamOf(me).name}!` : `Not this time, ${teamOf(me).name}.`),
-          h('p', {}, ...text(`${c.title} by ${c.artist} came out in ${c.year}.`,
-            state.stolenBy !== null && ` The ${nameOf(state.stolenBy)} steal the card!`,
-            !state.correct ? (risk ? ` You lose the ${cards(risk)} you hadn’t locked in.` : state.stolenBy === null && ' The card is out of the game.')
-              : again ? ` ${cards(risk)} at risk. Go for another, or lock in?` : ' That’s enough to win.')),
+        ? [h('h2', { class: 'verdict' }, state.correct ? `Right on, ${teamOf(me).name}!` : `Not this time, ${teamOf(me).name}.`),
+          h('div', { class: 'answer' }, h('strong', {}, String(c.year)), h('p', {}, h('b', {}, c.title), ' ', h('span', {}, c.artist))),
+          h('p', {}, state.stolenBy !== null && `The ${nameOf(state.stolenBy)} steal the card! `,
+            !state.correct ? (risk ? `You lose your ${risk === 1 ? '' : `${risk} `}unlocked ${risk === 1 ? 'card' : 'cards'}.` : state.stolenBy === null && 'The card is out of the game.')
+              : again ? `${cards(risk)} at risk. Another, or lock in?` : 'That’s enough to win.'),
           h('div', { class: 'actions' },
             again && h('button', { class: 'primary', 'data-key': 'go', onclick: () => dispatch({ type: 'again' }) }, 'Another song'),
             h('button', { class: again ? 'primary alt' : 'primary', 'data-key': again ? 'bank' : 'go', onclick: () => dispatch({ type: 'next' }) },
               again ? `Lock in ${cards(risk)}` : state.correct ? 'Lock in and win' : nextName),
-            (state.named || me.tokens < MAX_TOKENS) && h('button', { class: 'quiet name', 'data-key': 'name', 'aria-pressed': String(state.named), onclick: () => dispatch({ type: 'name' }) },
-              state.named ? 'Named it: +1 token ✓' : 'We named the song: +1 token'),
             micButton()),
-          moreAbout(c)]
-        : [h('h2', { class: 'who' }, h('span', {}, teamOf(me).name), h('small', {}, `Your turn · ${tokens(me.tokens)}`)),
+          h('div', { class: 'extras' },
+            (state.named || me.tokens < MAX_TOKENS) && h('button', { class: 'chip name', 'data-key': 'name', 'aria-pressed': String(state.named), onclick: () => dispatch({ type: 'name' }) },
+              coin(), state.named ? 'Named it: +1 token' : 'We named the song: +1 token'),
+            moreAbout(c))]
+        : [h('h2', { class: 'who' }, h('span', {}, teamOf(me).name), h('small', {}, 'Your turn', h('span', { class: 'purse', role: 'img', 'aria-label': tokens(me.tokens) }, Array.from({ length: me.tokens }, coin)))),
           h('p', { class: 'hint' }),
           h('div', { class: 'actions' },
             h('button', { class: 'primary', 'data-key': 'go', disabled: state.slot === null || state.stealing !== null, onclick: () => dispatch({ type: 'guess' }) }, 'Check it'),
             micButton(),
             clip.status === 'offline'
               ? h('button', { class: 'quiet', onclick: () => dispatch({ type: 'swap' }) }, 'Try another song')
-              : me.tokens > 0 && h('button', { class: 'quiet', onclick: () => dispatch({ type: 'skip' }) }, 'Skip: 1 token')),
+              : me.tokens > 0 && h('button', { class: 'chip', onclick: () => dispatch({ type: 'skip' }) }, coin(), 'Skip: 1 token')),
           stealRow()])),
     board(me, revealed),
   ];
@@ -764,16 +761,17 @@ function paintPlayer() {
     : state.stealing !== null
       ? `${nameOf(state.stealing)}, tap where it really belongs.`
     : state.slot === null
-      ? 'Play the song, then tap a + where it belongs.'
-      : `${slotName(state.players[state.turn].timeline, state.slot)}? Check it, or tap another spot.`;
+      ? 'Play it, then tap a + where it belongs.'
+      : `${slotName(state.players[state.turn].timeline, state.slot)}? Check it, or move it.`;
 }
 
 function overView() {
   const ranked = [...state.players].sort((a, b) => (a.target - a.timeline.length) - (b.target - b.timeline.length));
   const w = state.winners.map((i) => teamOf(state.players[i]).name);
   return [h('section', { class: 'over' },
+    h('div', { class: 'champion', 'aria-hidden': 'true' }, state.winners.map((i) => teamOf(state.players[i]).icon)),
     h('h1', {}, w.length > 1 ? `${names(w)} tie!` : `${w[0]} win!`),
-    h('ol', { class: 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, `${teamOf(p).icon} ${teamOf(p).name}`), h('b', {}, `${p.timeline.length}/${p.target}`)))),
+    h('ol', { class: ranked.length > 4 ? 'scores two' : 'scores' }, ranked.map((p) => h('li', {}, h('span', {}, `${teamOf(p).icon} ${teamOf(p).name}`), h('b', {}, `${p.timeline.length}/${p.target}`)))),
     h('div', { class: 'actions' },
       h('button', { class: 'primary', onclick: playAgain }, 'Play again'),
       h('button', { class: 'quiet', onclick: () => dispatch({ type: 'reset' }) }, 'Change teams'))),
